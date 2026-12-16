@@ -1,0 +1,11 @@
+{
+  "cmake.debugConfig": {
+    "environment": [
+      {
+        "name": "SUNFLECK_DEBUG_PIPE",
+        "value": "sunfleck-samples"
+      }
+    ]
+  },
+  "sunfleck.debugPipe": "sunfleck-samples"
+}

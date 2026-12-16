@@ -18,10 +18,18 @@ target_include_directories(showcase_cpp_fleck_page INTERFACE "${CMAKE_CURRENT_BI
 target_link_libraries(showcase_cpp_fleck_page PRIVATE Sunfleck::sunfleck)
 
 add_executable(showcase_cpp_fleck main.cpp showcase_model.cpp)
+target_compile_definitions(showcase_cpp_fleck PRIVATE SUNFLECK_SHOWCASE_SOURCE="${page}")
 target_link_libraries(showcase_cpp_fleck PRIVATE showcase_cpp_fleck_page)
 set_target_properties(showcase_cpp_fleck PROPERTIES WIN32_EXECUTABLE "${WIN32}")
 target_link_libraries(showcase_cpp_fleck PRIVATE Sunfleck::sunfleck)
 target_compile_features(showcase_cpp_fleck PRIVATE c_std_11)
+if(NOT CMAKE_CROSSCOMPILING)
+  add_custom_command(TARGET showcase_cpp_fleck POST_BUILD
+    COMMAND showcase_cpp_fleck --export-model ShowcaseModel.fleckmodel.json
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/ShowcaseModel.fleckmodel.json"
+    VERBATIM)
+endif()
 if(BUILD_TESTING)
   add_test(NAME showcase_cpp_fleck COMMAND showcase_cpp_fleck --test)
 endif()

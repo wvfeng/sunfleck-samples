@@ -1,12 +1,16 @@
 #pragma once
 
+#include <source_location>
 #include <sunfleck/ui.hpp>
 #include "../../dock_demo.h"
 
 class ShowcaseModel {
 public:
     explicit ShowcaseModel(sunfleck::App& app);
+    // Keep each source marker directly above the accessor it describes.
+    static constexpr auto countSource = std::source_location::current();
     unsigned count() const noexcept { return count_; }
+    static constexpr auto sharedTextSource = std::source_location::current();
     const sunfleck::TextSource& sharedText() const noexcept { return sharedText_; }
 
     void initializeResources();

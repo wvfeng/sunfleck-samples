@@ -4,6 +4,7 @@
 #include <clocale>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <string_view>
 
 #ifdef _WIN32
@@ -50,7 +51,9 @@ static bool verify(sunfleck::App& app, sunfleck::FleckPage<ShowcaseModel>& page,
 
 static int run(int argc, char** argv)
 {
-    const bool headless = argc == 2 && std::string_view(argv[1]) == "--test";
+    const bool testing = argc == 2 && std::string_view(argv[1]) == "--test";
+    const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-model";
+    const bool headless = testing || exporting;
     if (argc != 1 && !headless) {
         return 1;
     }
@@ -60,7 +63,22 @@ static int run(int argc, char** argv)
             static_cast<uint32_t>(headless ? UI_SOFTWARE : UI_AUTO), headless ? unsigned{UI_HEADLESS} : unsigned{UI_SHOW_RENDERER | UI_DEBUG_PIPE}};
         sunfleck::App app(options);
         ShowcaseModel model(app);
-        auto page = sunfleck::generated::load_showcase::load(app, model);
+        auto page = sunfleck::generated::load_showcase::bind(app, model);
+        auto& properties = page->properties();
+        const auto registerSource = [&](const char* name, std::source_location location) {
+            sunfleck::detail::check(ui_model_set_property_source(
+                properties.nativeHandle(), name, location.file_name(), location.line() + 1, 5));
+        };
+        registerSource("count", ShowcaseModel::countSource);
+        registerSource("sharedText", ShowcaseModel::sharedTextSource);
+        if (exporting) {
+            std::ofstream file(argv[2], std::ios::binary);
+            file << "{\"version\":1,\"models\":[" << properties.describe("ShowcaseModel") << "]}\n";
+            file.close();
+            return file.fail() ? 1 : 0;
+        }
+        page->load(load_showcase_with_model);
+        app.setFleckSourceUri(SUNFLECK_SHOWCASE_SOURCE);
         model.initializeResources();
         app.openWindow();
         if (headless) {
