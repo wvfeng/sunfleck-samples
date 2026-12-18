@@ -84,6 +84,19 @@ internal sealed class ShowcaseLayout(App app)
         stackPanel.SetLayout(10, 6);
         var panel = Add(stackPanel, NodeKind.Panel);
         Add(panel, NodeKind.TextBlock, "StackPanel → Panel → TextBlock");
+        var expanderExample = Add(stackPanel, NodeKind.Card);
+        Add(expanderExample, NodeKind.Label, "Expander");
+        var options = Add(expanderExample, NodeKind.Expander);
+        options.SetProperty(PropertyTarget.Header, "Advanced options (Down)");
+        var settings = Add(options, NodeKind.StackPanel);
+        settings.SetLayout(4, 0);
+        Add(settings, NodeKind.CheckBox, "Show detailed results");
+        Add(settings, NodeKind.CheckBox, "Enable notifications");
+        var details = Add(expanderExample, NodeKind.Expander, "This content opens above the header.");
+        details.SetProperty(PropertyTarget.Header, "Details (Up)");
+        details.SetProperty(PropertyTarget.ExpandDirection, ExpandDirection.Up);
+        details.SetProperty(PropertyTarget.IsExpanded, true);
+
         var flexExample = Add(stackPanel, NodeKind.Card);
         Add(flexExample, NodeKind.Label, "Flex / Badge / Button");
         var flex = Add(flexExample, NodeKind.Flex);

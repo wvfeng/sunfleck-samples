@@ -76,6 +76,23 @@ static void build_layout(layout_builder* layout)
     ui_node* panel = add(layout, stack, UI_PANEL, NULL);
     add(layout, panel, UI_TEXT_BLOCK, "StackPanel → Panel → TextBlock");
 
+    ui_node* expander_example = add(layout, stack, UI_CARD, NULL);
+    add(layout, expander_example, UI_LABEL, "Expander");
+    ui_node* options = add(layout, expander_example, UI_EXPANDER, NULL);
+    const ui_binding_value options_header = {.kind = UI_VALUE_STRING, .string = "Advanced options (Down)"};
+    check_result(layout, ui_node_set_property(options, UI_PROPERTY_HEADER, &options_header));
+    ui_node* settings = add(layout, options, UI_STACK_PANEL, NULL);
+    check_result(layout, ui_node_set_layout(settings, 4, 0));
+    add(layout, settings, UI_CHECK_BOX, "Show detailed results");
+    add(layout, settings, UI_CHECK_BOX, "Enable notifications");
+    ui_node* details = add(layout, expander_example, UI_EXPANDER, "This content opens above the header.");
+    const ui_binding_value details_header = {.kind = UI_VALUE_STRING, .string = "Details (Up)"};
+    const ui_binding_value up = {.kind = UI_VALUE_ENUM, .integer = UI_EXPAND_UP};
+    const ui_binding_value expanded = {.kind = UI_VALUE_BOOL, .integer = 1};
+    check_result(layout, ui_node_set_property(details, UI_PROPERTY_HEADER, &details_header));
+    check_result(layout, ui_node_set_property(details, UI_PROPERTY_EXPAND_DIRECTION, &up));
+    check_result(layout, ui_node_set_property(details, UI_PROPERTY_IS_EXPANDED, &expanded));
+
     ui_node* flex_example = add(layout, stack, UI_CARD, NULL);
     add(layout, flex_example, UI_LABEL, "Flex / Badge / Button");
     ui_node* flex = add(layout, flex_example, UI_FLEX, NULL);

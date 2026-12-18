@@ -23,6 +23,17 @@
         <StackPanel Spacing="10" Padding="6">
           <Panel><TextBlock Text="StackPanel → Panel → TextBlock"/></Panel>
           <Card>
+            <Label Text="Expander"/>
+            <Expander Header="Advanced options (Down)">
+              <StackPanel Spacing="4" Padding="0">
+                <CheckBox Text="Show detailed results"/>
+                <CheckBox Text="Enable notifications"/>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Details (Up)" ExpandDirection="Up" IsExpanded="true"
+                      Content="This content opens above the header."/>
+          </Card>
+          <Card>
             <Label Text="Flex / Badge / Button"/>
             <Flex><Badge Text="Fixed" Width="100" Weight="0"/><Button Content="Growing Flex item"/></Flex>
           </Card>
