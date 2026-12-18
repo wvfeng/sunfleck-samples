@@ -112,7 +112,7 @@ static int verify(ui_app* app, const counter* state, ui_node* button)
 static int run(int headless)
 {
     const ui_app_options options = {sizeof(options), UI_API_VERSION,
-        headless ? UI_SOFTWARE : UI_AUTO, headless ? UI_HEADLESS : UI_SHOW_RENDERER | UI_DEBUG_PIPE};
+        headless ? UI_SOFTWARE : UI_AUTO, headless ? UI_HEADLESS : UI_SHOW_RENDERER};
     ui_app* app = NULL;
     if (ui_app_create(&options, &app) != UI_OK) {
         return 1;

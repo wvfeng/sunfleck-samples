@@ -30,7 +30,7 @@ static int run(bool headless, const std::filesystem::path& state_file = {})
 {
     try {
         const ui_app_options options{sizeof(options), UI_API_VERSION,
-            static_cast<uint32_t>(headless ? UI_SOFTWARE : UI_AUTO), headless ? unsigned{UI_HEADLESS} : unsigned{UI_SHOW_RENDERER | UI_DEBUG_PIPE}};
+            static_cast<uint32_t>(headless ? UI_SOFTWARE : UI_AUTO), headless ? unsigned{UI_HEADLESS} : unsigned{UI_SHOW_RENDERER}};
         sunfleck::App app(options);
 
         app.setWindowOptions("Sunfleck Counter", 360, 180);
