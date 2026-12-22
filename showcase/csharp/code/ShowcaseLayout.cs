@@ -33,6 +33,14 @@ internal sealed class ShowcaseLayout(App app)
         return node;
     }
 
+    private Node AddMultilineEditor(Node? parent, string text)
+    {
+        var editor = Add(parent, NodeKind.TextBox);
+        editor.SetProperty(PropertyTarget.AcceptsReturn, true);
+        editor.Text = text;
+        return editor;
+    }
+
     private void BuildDock(Node pages)
     {
         var page = Add(pages, NodeKind.TabItem, "Dock");
@@ -45,13 +53,30 @@ internal sealed class ShowcaseLayout(App app)
         }
         var host = Add(page, NodeKind.DockHost, id: "dock");
         var dock = app.CreateDock(host);
-        var a = dock.Register("dock_editor_a", "Editor A", Add(null, NodeKind.TextArea, "Edit this document, then float or move its tab."));
-        dock.Register("dock_editor_b", "Editor B", Add(null, NodeKind.TextArea, "A second document with independent content."));
-        var explorer = dock.Register("dock_explorer", "Explorer", Add(null, NodeKind.TextArea, "Project files and folders"), DockKind.Tool);
-        var output = dock.Register("dock_output", "Output", Add(null, NodeKind.TextArea, "Build completed successfully."), DockKind.Tool);
+        var a = dock.Register("dock_editor_a", "Editor A", AddMultilineEditor(null, "Edit this document, then float or move its tab."));
+        dock.Register("dock_editor_b", "Editor B", AddMultilineEditor(null, "A second document with independent content."));
+        var explorer = dock.Register("dock_explorer", "Explorer", AddMultilineEditor(null, "Project files and folders"), DockKind.Tool);
+        var output = dock.Register("dock_output", "Output", AddMultilineEditor(null, "Build completed successfully."), DockKind.Tool);
         output.Move(explorer, DockPosition.Bottom);
         a.Activate();
         dock.CaptureDefault();
+    }
+
+    private Node TintedBorder(Node parent, double padding, uint color)
+    {
+        var border = Add(parent, NodeKind.Border);
+        border.SetLayout(-1, padding);
+        border.SetBrush(BrushTarget.Background, new Brush(BrushKind.Solid) { Color = new Color(color) });
+        return border;
+    }
+
+    private Node Section(Node parent) => Add(TintedBorder(parent, 8, 0x14788898), NodeKind.StackPanel);
+
+    private Node Tag(Node parent, string text)
+    {
+        var border = TintedBorder(parent, 4, 0x332688B0);
+        Add(border, NodeKind.TextBlock, text);
+        return border;
     }
 
     private void BuildTheme(Node pages)
@@ -59,7 +84,7 @@ internal sealed class ShowcaseLayout(App app)
         var tabItem = Add(pages, NodeKind.TabItem, "Theme");
         var scrollView = Add(tabItem, NodeKind.ScrollView);
         Add(scrollView, NodeKind.TextBlock, "Sunfleck 组件展厅 · 主题和命令");
-        var appearance = Add(scrollView, NodeKind.Card);
+        var appearance = Section(scrollView);
         Add(appearance, NodeKind.Label, "ComboBox / Switch - Appearance");
         var theme = Add(appearance, NodeKind.ComboBox, id: "theme");
         Add(theme, NodeKind.ListItem, "Fluent 2");
@@ -69,8 +94,8 @@ internal sealed class ShowcaseLayout(App app)
         Add(theme, NodeKind.ListItem, "Sunfleck Lite");
         Add(appearance, NodeKind.Switch, "Dark appearance", id: "dark");
         Add(appearance, NodeKind.Switch, "Compact density", id: "compact");
-        var card = Add(scrollView, NodeKind.Card);
-        Add(card, NodeKind.Label, "Card / Button - Counter commands");
+        var card = Section(scrollView);
+        Add(card, NodeKind.Label, "Border / Button - Counter commands");
         Add(card, NodeKind.TextBlock, "Count: 0", id: "count");
         Add(card, NodeKind.Button, "Increment via Command", id: "increment");
         Add(card, NodeKind.Button, "Reset counter", id: "reset");
@@ -84,7 +109,7 @@ internal sealed class ShowcaseLayout(App app)
         stackPanel.SetLayout(10, 6);
         var panel = Add(stackPanel, NodeKind.Panel);
         Add(panel, NodeKind.TextBlock, "StackPanel → Panel → TextBlock");
-        var expanderExample = Add(stackPanel, NodeKind.Card);
+        var expanderExample = Section(stackPanel);
         Add(expanderExample, NodeKind.Label, "Expander");
         var options = Add(expanderExample, NodeKind.Expander);
         options.SetProperty(PropertyTarget.Header, "Advanced options (Down)");
@@ -97,20 +122,21 @@ internal sealed class ShowcaseLayout(App app)
         details.SetProperty(PropertyTarget.ExpandDirection, ExpandDirection.Up);
         details.SetProperty(PropertyTarget.IsExpanded, true);
 
-        var flexExample = Add(stackPanel, NodeKind.Card);
-        Add(flexExample, NodeKind.Label, "Flex / Badge / Button");
+        var flexExample = Section(stackPanel);
+        Add(flexExample, NodeKind.Label, "Flex / Border / Button");
         var flex = Add(flexExample, NodeKind.Flex);
-        var badge = Add(flex, NodeKind.Badge, "Fixed");
+        var badge = Tag(flex, "Fixed");
         badge.Width = 100;
         Add(flex, NodeKind.Button, "Growing Flex item");
-        var gridExample = Add(stackPanel, NodeKind.Card);
-        Add(gridExample, NodeKind.Label, "Grid / Card");
-        var grid = Add(gridExample, NodeKind.Flex);
-        var card = Add(grid, NodeKind.Card);
+        var gridExample = Section(stackPanel);
+        Add(gridExample, NodeKind.Label, "Grid / Border");
+        var grid = Add(gridExample, NodeKind.Grid);
+        grid.SetGridTracks([], [new(GridUnit.Pixels, 130), new(GridUnit.Star)]);
+        var card = TintedBorder(grid, 8, 0x14788898);
         card.Width = 130;
         Add(card, NodeKind.TextBlock, "Fixed track");
-        Add(grid, NodeKind.TextBlock, "Star track");
-        var wrapExample = Add(stackPanel, NodeKind.Card);
+        Add(grid, NodeKind.TextBlock, "Star track").SetGridCell(0, 1);
+        var wrapExample = Section(stackPanel);
         Add(wrapExample, NodeKind.Label, "WrapPanel");
         var wrapPanel = Add(wrapExample, NodeKind.WrapPanel);
         var button = Add(wrapPanel, NodeKind.Button, "Wrap A");
@@ -119,38 +145,38 @@ internal sealed class ShowcaseLayout(App app)
         button2.Width = 300;
         var button3 = Add(wrapPanel, NodeKind.Button, "Wrap C");
         button3.Width = 300;
-        var dockExample = Add(stackPanel, NodeKind.Card);
+        var dockExample = Section(stackPanel);
         Add(dockExample, NodeKind.Label, "DockPanel");
         var dockPanel = Add(dockExample, NodeKind.DockPanel);
-        var badge2 = Add(dockPanel, NodeKind.Badge, "Dock Bottom");
+        var badge2 = Tag(dockPanel, "Dock Bottom");
         badge2.SetDock(DockEdge.Bottom);
         Add(dockPanel, NodeKind.TextBlock, "Remaining area");
-        var splitExample = Add(stackPanel, NodeKind.Card);
+        var splitExample = Section(stackPanel);
         Add(splitExample, NodeKind.Label, "SplitView");
         var splitView = Add(splitExample, NodeKind.SplitView);
         splitView.Value = 40;
         Add(splitView, NodeKind.TextBlock, "Drag the divider");
         Add(splitView, NodeKind.TextBlock, "Right pane");
-        var overlayExample = Add(stackPanel, NodeKind.Card);
-        Add(overlayExample, NodeKind.Label, "Overlay / ProgressBar");
-        var overlay = Add(overlayExample, NodeKind.Overlay);
+        var overlayExample = Section(stackPanel);
+        Add(overlayExample, NodeKind.Label, "Grid / ProgressBar");
+        var overlay = Add(overlayExample, NodeKind.Grid);
         var progressBar = Add(overlay, NodeKind.ProgressBar);
         progressBar.Value = 65;
-        Add(overlay, NodeKind.TextBlock, "Overlay");
+        Add(overlay, NodeKind.TextBlock, "65%");
     }
 
     private void BuildInputs(Node pages)
     {
         var tabItem = Add(pages, NodeKind.TabItem, "Inputs");
         var scrollView = Add(tabItem, NodeKind.ScrollView);
-        var toolbarExample = Add(scrollView, NodeKind.Card);
+        var toolbarExample = Section(scrollView);
         Add(toolbarExample, NodeKind.Label, "ToolBar / InfoBar - Click an action");
         var toolBar = Add(toolbarExample, NodeKind.ToolBar);
         Add(toolBar, NodeKind.Button, "Button", id: "icon_button");
         Add(toolBar, NodeKind.ToggleButton, "ToggleButton");
         Add(toolBar, NodeKind.Hyperlink, "Hyperlink: show message", id: "link");
         Add(toolbarExample, NodeKind.InfoBar, "Try the toolbar or submit a search.", id: "notice");
-        var choiceExample = Add(scrollView, NodeKind.Card);
+        var choiceExample = Section(scrollView);
         Add(choiceExample, NodeKind.Label, "CheckBox / Switch / RadioButton");
         Add(choiceExample, NodeKind.CheckBox, "CheckBox");
         Add(choiceExample, NodeKind.Switch, "Switch");
@@ -158,7 +184,7 @@ internal sealed class ShowcaseLayout(App app)
         var radioButton = Add(flex, NodeKind.RadioButton, "First");
         radioButton.Value = 1;
         Add(flex, NodeKind.RadioButton, "Second");
-        var rangeExample = Add(scrollView, NodeKind.Card);
+        var rangeExample = Section(scrollView);
         Add(rangeExample, NodeKind.Label, "SpinBox / Slider / ProgressBar");
         Add(rangeExample, NodeKind.Label, "SpinBox - Adjust the number");
         var spinBox = Add(rangeExample, NodeKind.SpinBox);
@@ -171,26 +197,28 @@ internal sealed class ShowcaseLayout(App app)
         progress.Value = 35;
         Add(rangeExample, NodeKind.Label, "Separator");
         Add(rangeExample, NodeKind.Separator);
-        var editorExample = Add(scrollView, NodeKind.Card);
+        var editorExample = Section(scrollView);
         Add(editorExample, NodeKind.Label, "Label / TextBox - Click the label to focus");
         var label = Add(editorExample, NodeKind.Label, "Click this label to focus the editor");
         Add(editorExample, NodeKind.TextBox, "Edit this text / 编辑", id: "editor");
-        var bindingExample = Add(scrollView, NodeKind.Card);
+        var bindingExample = Section(scrollView);
         Add(bindingExample, NodeKind.Label, "TextBox - TwoWay and OneTime bindings");
         Add(bindingExample, NodeKind.TextBlock, "TwoWay: edit either field to update both");
         Add(bindingExample, NodeKind.TextBox, id: "bound_editor");
         Add(bindingExample, NodeKind.TextBox, id: "bound_peer");
         Add(bindingExample, NodeKind.TextBlock, "OneTime snapshot:");
         Add(bindingExample, NodeKind.TextBlock, id: "snapshot");
-        var textInputs = Add(scrollView, NodeKind.Card);
-        Add(textInputs, NodeKind.Label, "PasswordBox / TextArea / SearchBox");
+        var textInputs = Section(scrollView);
+        Add(textInputs, NodeKind.Label, "PasswordBox / TextBox");
         Add(textInputs, NodeKind.Label, "PasswordBox");
         Add(textInputs, NodeKind.PasswordBox, "Secret");
-        Add(textInputs, NodeKind.Label, "TextArea");
-        Add(textInputs, NodeKind.TextArea, "First line\n第二行");
-        Add(textInputs, NodeKind.Label, "SearchBox - Submit to update the InfoBar");
-        Add(textInputs, NodeKind.SearchBox, id: "search");
-        var imageExample = Add(scrollView, NodeKind.Card);
+        Add(textInputs, NodeKind.Label, "TextBox (multiline)");
+        AddMultilineEditor(textInputs, "First line\n第二行");
+        Add(textInputs, NodeKind.Label, "Search - Submit to update the InfoBar");
+        var search = Add(textInputs, NodeKind.TextBox, id: "search");
+        search.SetProperty(PropertyTarget.PlaceholderText, "Search");
+        search.SetProperty(PropertyTarget.IsClearButtonEnabled, true);
+        var imageExample = Section(scrollView);
         Add(imageExample, NodeKind.Label, "Image / Icon");
         var flex2 = Add(imageExample, NodeKind.Flex);
         var sampleImage = Add(flex2, NodeKind.Image, id: "sample_image");
@@ -203,22 +231,22 @@ internal sealed class ShowcaseLayout(App app)
     {
         var tabItem = Add(pages, NodeKind.TabItem, "Data");
         var scrollView = Add(tabItem, NodeKind.ScrollView);
-        var comboExample = Add(scrollView, NodeKind.Card);
+        var comboExample = Section(scrollView);
         Add(comboExample, NodeKind.Label, "ComboBox / ListItem");
         var comboBox = Add(comboExample, NodeKind.ComboBox);
         Add(comboBox, NodeKind.ListItem, "Alpha");
         Add(comboBox, NodeKind.ListItem, "Beta");
         Add(comboBox, NodeKind.ListItem, "Gamma");
-        var listExample = Add(scrollView, NodeKind.Card);
+        var listExample = Section(scrollView);
         Add(listExample, NodeKind.Label, "ListView / ListItem");
         var listView = Add(listExample, NodeKind.ListView);
         Add(listView, NodeKind.ListItem, "List Alpha");
         Add(listView, NodeKind.ListItem, "List Beta");
         Add(listView, NodeKind.ListItem, "List Gamma");
-        var itemsExample = Add(scrollView, NodeKind.Card);
+        var itemsExample = Section(scrollView);
         Add(itemsExample, NodeKind.Label, "ItemsControl");
         Add(itemsExample, NodeKind.ItemsControl, id: "items");
-        var treeExample = Add(scrollView, NodeKind.Card);
+        var treeExample = Section(scrollView);
         Add(treeExample, NodeKind.Label, "TreeView / TreeItem");
         var treeView = Add(treeExample, NodeKind.TreeView);
         var treeItem = Add(treeView, NodeKind.TreeItem, "level 1, item 1");
@@ -229,15 +257,15 @@ internal sealed class ShowcaseLayout(App app)
         var collapsed = Add(treeView, NodeKind.TreeItem, "level 1, item 2");
         Add(collapsed, NodeKind.TreeItem, "level 2, item 1");
         Add(treeView, NodeKind.TreeItem, "level 1, item 3");
-        var tableExample = Add(scrollView, NodeKind.Card);
-        Add(tableExample, NodeKind.Label, "DataGrid / Badge / TextBox");
+        var tableExample = Section(scrollView);
+        Add(tableExample, NodeKind.Label, "DataGrid / Border / TextBox");
         Add(tableExample, NodeKind.TextBlock, "DataGrid: scroll and click a value to edit");
         var table = Add(tableExample, NodeKind.DataGrid, id: "table");
         for (int index = 1; index <= 12; index++)
         {
             var row = Add(table, NodeKind.Grid);
             row.SetGridTracks([], [new(GridUnit.Pixels,90), new(GridUnit.Star)]);
-            Add(row, NodeKind.Badge, $"Row {index:00}").Width = 90;
+            Tag(row, $"Row {index:00}").Width = 90;
             Add(row, NodeKind.TextBox, $"Editable value {index}", index == 1 ? "cell" : null).SetGridCell(0,1);
         }
     }
@@ -246,34 +274,34 @@ internal sealed class ShowcaseLayout(App app)
     {
         var tabItem = Add(pages, NodeKind.TabItem, "Overlays");
         var scrollView = Add(tabItem, NodeKind.ScrollView);
-        var menuExample = Add(scrollView, NodeKind.Card);
+        var menuExample = Section(scrollView);
         Add(menuExample, NodeKind.Label, "MenuBar / ComboBox - Open Actions");
         var menuBar = Add(menuExample, NodeKind.MenuBar);
         var menu = Add(menuBar, NodeKind.ComboBox, "Actions", id: "menu");
         Add(menu, NodeKind.ListItem, "Show dialog");
         Add(menu, NodeKind.ListItem, "Show popup");
-        var popupExample = Add(scrollView, NodeKind.Card);
+        var popupExample = Section(scrollView);
         Add(popupExample, NodeKind.Label, "Popup - Click the button to toggle");
         Add(popupExample, NodeKind.Button, "Toggle popup", id: "show_popup");
         var popup = Add(popupExample, NodeKind.Popup, id: "popup");
         Add(popup, NodeKind.InfoBar, "Popup content");
-        var contextExample = Add(scrollView, NodeKind.Card);
+        var contextExample = Section(scrollView);
         Add(contextExample, NodeKind.Label, "Tooltip / ContextMenu - Hover or right-click");
         Add(contextExample, NodeKind.Button, "Hover or right-click", id: "target");
         var tooltip = Add(contextExample, NodeKind.Tooltip);
         Add(tooltip, NodeKind.TextBlock, "Tooltip from an anchor reference");
         var context = Add(contextExample, NodeKind.ContextMenu, id: "context");
         Add(context, NodeKind.Button, "Close context menu", id: "close_context");
-        var dialogExample = Add(scrollView, NodeKind.Card);
+        var dialogExample = Section(scrollView);
         Add(dialogExample, NodeKind.Label, "Dialog - Open and dismiss");
         Add(dialogExample, NodeKind.Button, "Open modal dialog", id: "show_dialog");
         var dialog = Add(dialogExample, NodeKind.Dialog, id: "dialog");
         Add(dialog, NodeKind.TextBlock, "Modal dialog");
         Add(dialog, NodeKind.Button, "Close", id: "close_dialog");
-        var spinnerExample = Add(scrollView, NodeKind.Card);
+        var spinnerExample = Section(scrollView);
         Add(spinnerExample, NodeKind.Label, "Spinner");
         Add(spinnerExample, NodeKind.Spinner);
-        var tabsExample = Add(scrollView, NodeKind.Card);
+        var tabsExample = Section(scrollView);
         Add(tabsExample, NodeKind.Label, "TabView / TabItem");
         var tabs = Add(tabsExample, NodeKind.TabView, id: "tabs");
         var tabItem2 = Add(tabs, NodeKind.TabItem, "Overview");

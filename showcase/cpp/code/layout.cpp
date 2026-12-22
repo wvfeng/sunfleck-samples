@@ -39,6 +39,31 @@ static ui_node* add(layout_builder* layout, ui_node* parent, ui_node_kind kind, 
     return node;
 }
 
+static ui_node* tinted_border(layout_builder* layout, ui_node* parent, double padding, uint32_t color)
+{
+    ui_node* border = add(layout, parent, UI_BORDER, nullptr);
+    if (border) {
+        ui_brush_desc brush = {UI_BRUSH_SOLID};
+        brush.color.argb = color;
+        check_result(layout, ui_node_set_layout(border, -1, padding));
+        check_result(layout, ui_node_set_brush(border, UI_BRUSH_BACKGROUND, &brush));
+    }
+    return border;
+}
+
+static ui_node* section(layout_builder* layout, ui_node* parent)
+{
+    ui_node* border = tinted_border(layout, parent, 8, 0x14788898);
+    return add(layout, border, UI_STACK_PANEL, nullptr);
+}
+
+static ui_node* tag(layout_builder* layout, ui_node* parent, const char* text)
+{
+    ui_node* border = tinted_border(layout, parent, 4, 0x332688B0);
+    add(layout, border, UI_TEXT_BLOCK, text);
+    return border;
+}
+
 static ui_node* page(layout_builder* layout, const char* title)
 {
     ui_node* tab = add(layout, layout->nodes->handles[SHOWCASE_PAGES], UI_TAB_ITEM, title);
@@ -51,7 +76,7 @@ static void build_theme(layout_builder* layout)
     ui_node* content = page(layout, "Theme");
     add(layout, content, UI_TEXT_BLOCK,
         "Sunfleck 组件展厅 · 主题和命令");
-    ui_node* appearance = add(layout, content, UI_CARD, nullptr);
+    ui_node* appearance = section(layout, content);
     add(layout, appearance, UI_LABEL, "ComboBox / Switch - Appearance");
     ui_node* theme = add(layout, appearance, UI_COMBO_BOX, nullptr);
     handles[SHOWCASE_THEME] = theme;
@@ -61,8 +86,8 @@ static void build_theme(layout_builder* layout)
     handles[SHOWCASE_DARK] = add(layout, appearance, UI_SWITCH, "Dark appearance");
     handles[SHOWCASE_COMPACT] = add(layout, appearance, UI_SWITCH, "Compact density");
 
-    ui_node* card = add(layout, content, UI_CARD, nullptr);
-    add(layout, card, UI_LABEL, "Card / Button - Counter commands");
+    ui_node* card = section(layout, content);
+    add(layout, card, UI_LABEL, "Border / Button - Counter commands");
     handles[SHOWCASE_COUNT] = add(layout, card, UI_TEXT_BLOCK, "Count: 0");
     handles[SHOWCASE_INCREMENT] = add(layout, card, UI_BUTTON, "Increment via Command");
     handles[SHOWCASE_RESET] = add(layout, card, UI_BUTTON, "Reset counter");
@@ -77,7 +102,7 @@ static void build_layout(layout_builder* layout)
     ui_node* panel = add(layout, stack, UI_PANEL, nullptr);
     add(layout, panel, UI_TEXT_BLOCK, "StackPanel → Panel → TextBlock");
 
-    ui_node* expander_example = add(layout, stack, UI_CARD, nullptr);
+    ui_node* expander_example = section(layout, stack);
     add(layout, expander_example, UI_LABEL, "Expander");
     ui_node* options = add(layout, expander_example, UI_EXPANDER, nullptr);
     const ui_binding_value options_header = {.kind = UI_VALUE_STRING, .string = "Advanced options (Down)"};
@@ -94,22 +119,25 @@ static void build_layout(layout_builder* layout)
     check_result(layout, ui_node_set_property(details, UI_PROPERTY_EXPAND_DIRECTION, &up));
     check_result(layout, ui_node_set_property(details, UI_PROPERTY_IS_EXPANDED, &expanded));
 
-    ui_node* flex_example = add(layout, stack, UI_CARD, nullptr);
-    add(layout, flex_example, UI_LABEL, "Flex / Badge / Button");
+    ui_node* flex_example = section(layout, stack);
+    add(layout, flex_example, UI_LABEL, "Flex / Border / Button");
     ui_node* flex = add(layout, flex_example, UI_FLEX, nullptr);
-    ui_node* fixed = add(layout, flex, UI_BADGE, "Fixed");
+    ui_node* fixed = tag(layout, flex, "Fixed");
     check_result(layout, set_fixed_width(fixed, 100));
     add(layout, flex, UI_BUTTON, "Growing Flex item");
 
-    ui_node* grid_example = add(layout, stack, UI_CARD, nullptr);
-    add(layout, grid_example, UI_LABEL, "Grid / Card");
-    ui_node* grid = add(layout, grid_example, UI_FLEX, nullptr);
-    ui_node* card = add(layout, grid, UI_CARD, nullptr);
+    ui_node* grid_example = section(layout, stack);
+    add(layout, grid_example, UI_LABEL, "Grid / Border");
+    ui_node* grid = add(layout, grid_example, UI_GRID, nullptr);
+    const ui_grid_track columns[] = {{UI_GRID_PIXELS, 130}, {UI_GRID_STAR, 1}};
+    check_result(layout, ui_grid_set_tracks(grid, nullptr, 0, columns, 2));
+    ui_node* card = tinted_border(layout, grid, 8, 0x14788898);
     check_result(layout, set_fixed_width(card, 130));
     add(layout, card, UI_TEXT_BLOCK, "Fixed track");
-    add(layout, grid, UI_TEXT_BLOCK, "Star track");
+    ui_node* star = add(layout, grid, UI_TEXT_BLOCK, "Star track");
+    check_result(layout, ui_node_set_grid_cell(star, 0, 1, 1, 1));
 
-    ui_node* wrap_example = add(layout, stack, UI_CARD, nullptr);
+    ui_node* wrap_example = section(layout, stack);
     add(layout, wrap_example, UI_LABEL, "WrapPanel");
     ui_node* wrap = add(layout, wrap_example, UI_WRAP_PANEL, nullptr);
     const char* const labels[] = {"Wrap A", "Wrap B", "Wrap C"};
@@ -118,40 +146,40 @@ static void build_layout(layout_builder* layout)
         check_result(layout, set_fixed_width(button, 300));
     }
 
-    ui_node* dock_example = add(layout, stack, UI_CARD, nullptr);
+    ui_node* dock_example = section(layout, stack);
     add(layout, dock_example, UI_LABEL, "DockPanel");
     ui_node* dock = add(layout, dock_example, UI_DOCK_PANEL, nullptr);
-    ui_node* bottom = add(layout, dock, UI_BADGE, "Dock Bottom");
+    ui_node* bottom = tag(layout, dock, "Dock Bottom");
     check_result(layout, ui_node_set_dock(bottom, UI_DOCK_BOTTOM));
     add(layout, dock, UI_TEXT_BLOCK, "Remaining area");
 
-    ui_node* split_example = add(layout, stack, UI_CARD, nullptr);
+    ui_node* split_example = section(layout, stack);
     add(layout, split_example, UI_LABEL, "SplitView");
     ui_node* split = add(layout, split_example, UI_SPLIT_VIEW, nullptr);
     add(layout, split, UI_TEXT_BLOCK, "Drag the divider");
     add(layout, split, UI_TEXT_BLOCK, "Right pane");
     check_result(layout, ui_node_set_value(split, 40));
 
-    ui_node* overlay_example = add(layout, stack, UI_CARD, nullptr);
-    add(layout, overlay_example, UI_LABEL, "Overlay / ProgressBar");
-    ui_node* overlay = add(layout, overlay_example, UI_OVERLAY, nullptr);
+    ui_node* overlay_example = section(layout, stack);
+    add(layout, overlay_example, UI_LABEL, "Grid / ProgressBar");
+    ui_node* overlay = add(layout, overlay_example, UI_GRID, nullptr);
     ui_node* progress = add(layout, overlay, UI_PROGRESS_BAR, nullptr);
     check_result(layout, ui_node_set_value(progress, 65));
-    add(layout, overlay, UI_TEXT_BLOCK, "Overlay");
+    add(layout, overlay, UI_TEXT_BLOCK, "65%");
 }
 
 static void build_inputs(layout_builder* layout)
 {
     ui_node** handles = layout->nodes->handles;
     ui_node* content = page(layout, "Inputs");
-    ui_node* toolbar_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* toolbar_example = section(layout, content);
     add(layout, toolbar_example, UI_LABEL, "ToolBar / InfoBar - Click an action");
     ui_node* toolbar = add(layout, toolbar_example, UI_TOOL_BAR, nullptr);
     handles[SHOWCASE_ICON_BUTTON] = add(layout, toolbar, UI_BUTTON, "Button");
     add(layout, toolbar, UI_TOGGLE_BUTTON, "ToggleButton");
     handles[SHOWCASE_LINK] = add(layout, toolbar, UI_HYPERLINK, "Hyperlink: show message");
     handles[SHOWCASE_NOTICE] = add(layout, toolbar_example, UI_INFO_BAR, "Try the toolbar or submit a search.");
-    ui_node* choice_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* choice_example = section(layout, content);
     add(layout, choice_example, UI_LABEL, "CheckBox / Switch / RadioButton");
     add(layout, choice_example, UI_CHECK_BOX, "CheckBox");
     add(layout, choice_example, UI_SWITCH, "Switch");
@@ -161,7 +189,7 @@ static void build_inputs(layout_builder* layout)
     add(layout, radio_group, UI_RADIO_BUTTON, "Second");
     check_result(layout, ui_node_set_value(first, 1));
 
-    ui_node* range_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* range_example = section(layout, content);
     add(layout, range_example, UI_LABEL, "SpinBox / Slider / ProgressBar");
     add(layout, range_example, UI_LABEL, "SpinBox - Adjust the number");
     ui_node* spin = add(layout, range_example, UI_SPIN_BOX, nullptr);
@@ -175,12 +203,12 @@ static void build_inputs(layout_builder* layout)
     add(layout, range_example, UI_LABEL, "Separator");
     add(layout, range_example, UI_SEPARATOR, nullptr);
 
-    ui_node* editor_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* editor_example = section(layout, content);
     add(layout, editor_example, UI_LABEL, "Label / TextBox - Click the label to focus");
     ui_node* label = add(layout, editor_example, UI_LABEL, "Click this label to focus the editor");
     handles[SHOWCASE_EDITOR] = add(layout, editor_example, UI_TEXT_BOX, "Edit this text / 编辑");
     check_result(layout, ui_node_set_anchor(label, handles[SHOWCASE_EDITOR]));
-    ui_node* binding_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* binding_example = section(layout, content);
     add(layout, binding_example, UI_LABEL, "TextBox - TwoWay and OneTime bindings");
     add(layout, binding_example, UI_TEXT_BLOCK, "TwoWay: edit either field to update both");
     handles[SHOWCASE_BOUND_EDITOR] = add(layout, binding_example, UI_TEXT_BOX, nullptr);
@@ -188,15 +216,23 @@ static void build_inputs(layout_builder* layout)
     add(layout, binding_example, UI_TEXT_BLOCK, "OneTime snapshot:");
     handles[SHOWCASE_SNAPSHOT] = add(layout, binding_example, UI_TEXT_BLOCK, nullptr);
 
-    ui_node* text_inputs = add(layout, content, UI_CARD, nullptr);
-    add(layout, text_inputs, UI_LABEL, "PasswordBox / TextArea / SearchBox");
+    ui_node* text_inputs = section(layout, content);
+    add(layout, text_inputs, UI_LABEL, "PasswordBox / TextBox");
     add(layout, text_inputs, UI_LABEL, "PasswordBox");
     add(layout, text_inputs, UI_PASSWORD_BOX, "Secret");
-    add(layout, text_inputs, UI_LABEL, "TextArea");
-    add(layout, text_inputs, UI_TEXT_AREA, "First line\n第二行");
-    add(layout, text_inputs, UI_LABEL, "SearchBox - Submit to update the InfoBar");
-    handles[SHOWCASE_SEARCH] = add(layout, text_inputs, UI_SEARCH_BOX, nullptr);
-    ui_node* image_example = add(layout, content, UI_CARD, nullptr);
+    add(layout, text_inputs, UI_LABEL, "TextBox (multiline)");
+    ui_node* notes = add(layout, text_inputs, UI_TEXT_BOX, NULL);
+    if (notes) {
+        check_result(layout, ui_node_set_accepts_return(notes, 1));
+        check_result(layout, ui_node_set_text(notes, "First line\n第二行"));
+    }
+    add(layout, text_inputs, UI_LABEL, "Search - Submit to update the InfoBar");
+    handles[SHOWCASE_SEARCH] = add(layout, text_inputs, UI_TEXT_BOX, nullptr);
+    if (handles[SHOWCASE_SEARCH]) {
+        check_result(layout, ui_node_set_placeholder_text(handles[SHOWCASE_SEARCH], "Search"));
+        check_result(layout, ui_node_set_is_clear_button_enabled(handles[SHOWCASE_SEARCH], 1));
+    }
+    ui_node* image_example = section(layout, content);
     add(layout, image_example, UI_LABEL, "Image / Icon");
     ui_node* images = add(layout, image_example, UI_FLEX, nullptr);
     handles[SHOWCASE_SAMPLE_IMAGE] = add(layout, images, UI_IMAGE, nullptr);
@@ -208,24 +244,24 @@ static void build_data(layout_builder* layout)
 {
     ui_node** handles = layout->nodes->handles;
     ui_node* content = page(layout, "Data");
-    ui_node* combo_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* combo_example = section(layout, content);
     add(layout, combo_example, UI_LABEL, "ComboBox / ListItem");
     ui_node* combo = add(layout, combo_example, UI_COMBO_BOX, nullptr);
     add(layout, combo, UI_LIST_ITEM, "Alpha");
     add(layout, combo, UI_LIST_ITEM, "Beta");
     add(layout, combo, UI_LIST_ITEM, "Gamma");
 
-    ui_node* list_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* list_example = section(layout, content);
     add(layout, list_example, UI_LABEL, "ListView / ListItem");
     ui_node* list = add(layout, list_example, UI_LIST_VIEW, nullptr);
     add(layout, list, UI_LIST_ITEM, "List Alpha");
     add(layout, list, UI_LIST_ITEM, "List Beta");
     add(layout, list, UI_LIST_ITEM, "List Gamma");
-    ui_node* items_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* items_example = section(layout, content);
     add(layout, items_example, UI_LABEL, "ItemsControl");
     handles[SHOWCASE_ITEMS] = add(layout, items_example, UI_ITEMS_CONTROL, nullptr);
 
-    ui_node* tree_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* tree_example = section(layout, content);
     add(layout, tree_example, UI_LABEL, "TreeView / TreeItem");
     ui_node* tree = add(layout, tree_example, UI_TREE_VIEW, nullptr);
     ui_node* branch = add(layout, tree, UI_TREE_ITEM, "level 1, item 1");
@@ -237,8 +273,8 @@ static void build_data(layout_builder* layout)
     add(layout, collapsed, UI_TREE_ITEM, "level 2, item 1");
     add(layout, tree, UI_TREE_ITEM, "level 1, item 3");
 
-    ui_node* table_example = add(layout, content, UI_CARD, nullptr);
-    add(layout, table_example, UI_LABEL, "DataGrid / Badge / TextBox");
+    ui_node* table_example = section(layout, content);
+    add(layout, table_example, UI_LABEL, "DataGrid / Border / TextBox");
     add(layout, table_example, UI_TEXT_BLOCK, "DataGrid: scroll and click a value to edit");
     ui_node* table = add(layout, table_example, UI_DATA_GRID, nullptr);
     handles[SHOWCASE_TABLE] = table;
@@ -249,7 +285,7 @@ static void build_data(layout_builder* layout)
         ui_node* row = add(layout, table, UI_GRID, nullptr);
         const ui_grid_track columns[] = {{UI_GRID_PIXELS,90},{UI_GRID_STAR,1}};
         check_result(layout, ui_grid_set_tracks(row, NULL, 0, columns, 2));
-        ui_node* badge = add(layout, row, UI_BADGE, title);
+        ui_node* badge = tag(layout, row, title);
         check_result(layout, set_fixed_width(badge, 90));
         ui_node* cell = add(layout, row, UI_TEXT_BOX, value);
         check_result(layout, ui_node_set_grid_cell(cell,0,1,1,1));
@@ -263,7 +299,7 @@ static void build_overlays(layout_builder* layout)
 {
     ui_node** handles = layout->nodes->handles;
     ui_node* content = page(layout, "Overlays");
-    ui_node* menu_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* menu_example = section(layout, content);
     add(layout, menu_example, UI_LABEL, "MenuBar / ComboBox - Open Actions");
     ui_node* menu_bar = add(layout, menu_example, UI_MENU_BAR, nullptr);
     ui_node* menu = add(layout, menu_bar, UI_COMBO_BOX, "Actions");
@@ -271,7 +307,7 @@ static void build_overlays(layout_builder* layout)
     add(layout, menu, UI_LIST_ITEM, "Show dialog");
     add(layout, menu, UI_LIST_ITEM, "Show popup");
 
-    ui_node* popup_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* popup_example = section(layout, content);
     add(layout, popup_example, UI_LABEL, "Popup - Click the button to toggle");
     ui_node* show_popup = add(layout, popup_example, UI_BUTTON, "Toggle popup");
     handles[SHOWCASE_SHOW_POPUP] = show_popup;
@@ -280,7 +316,7 @@ static void build_overlays(layout_builder* layout)
     check_result(layout, ui_node_set_anchor(popup, show_popup));
     add(layout, popup, UI_INFO_BAR, "Popup content");
 
-    ui_node* context_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* context_example = section(layout, content);
     add(layout, context_example, UI_LABEL, "Tooltip / ContextMenu - Hover or right-click");
     ui_node* target = add(layout, context_example, UI_BUTTON, "Hover or right-click");
     handles[SHOWCASE_TARGET] = target;
@@ -293,7 +329,7 @@ static void build_overlays(layout_builder* layout)
     check_result(layout, ui_node_set_anchor(context, target));
     handles[SHOWCASE_CLOSE_CONTEXT] = add(layout, context, UI_BUTTON, "Close context menu");
 
-    ui_node* dialog_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* dialog_example = section(layout, content);
     add(layout, dialog_example, UI_LABEL, "Dialog - Open and dismiss");
     handles[SHOWCASE_SHOW_DIALOG] = add(layout, dialog_example, UI_BUTTON, "Open modal dialog");
     ui_node* dialog = add(layout, dialog_example, UI_DIALOG, nullptr);
@@ -301,10 +337,10 @@ static void build_overlays(layout_builder* layout)
     add(layout, dialog, UI_TEXT_BLOCK, "Modal dialog");
     handles[SHOWCASE_CLOSE_DIALOG] = add(layout, dialog, UI_BUTTON, "Close");
 
-    ui_node* spinner_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* spinner_example = section(layout, content);
     add(layout, spinner_example, UI_LABEL, "Spinner");
     add(layout, spinner_example, UI_SPINNER, nullptr);
-    ui_node* tabs_example = add(layout, content, UI_CARD, nullptr);
+    ui_node* tabs_example = section(layout, content);
     add(layout, tabs_example, UI_LABEL, "TabView / TabItem");
     ui_node* tabs = add(layout, tabs_example, UI_TAB_VIEW, nullptr);
     handles[SHOWCASE_TABS] = tabs;
