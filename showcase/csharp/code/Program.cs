@@ -1,41 +1,43 @@
 using Sunfleck;
 
-bool snapshot = args.Length == 2 && args[0] == "--snapshot";
-bool test = args.Length == 1 && args[0] == "--test";
-if (args.Length != 0 && !test && !snapshot)
+return ShowcaseController.Run(args, app =>
 {
-    return 1;
-}
-try
+    var nodes = new ShowcaseLayout(app).Build();
+    return id => nodes[id];
+}, (app, model) => model.Connect());
+
+internal sealed partial class ShowcaseController
 {
-    using (var app = new App(test || snapshot ? Renderer.Software : Renderer.Auto, headless: test || snapshot, showRenderer: true))
+    internal PropertyModel Connect()
     {
-        using (var count = app.CreateTextSource("Count: 0"))
+        var page = app.CreatePropertyModel(this);
+        page.Bind(find("count"), PropertyTarget.Text, nameof(Count), stringFormat: "Count: {0}");
+        page.Bind(find("bound_editor"), PropertyTarget.Text, nameof(SharedText), PropertyBindingMode.TwoWay);
+        page.Bind(find("bound_peer"), PropertyTarget.Text, nameof(SharedText), PropertyBindingMode.TwoWay);
+        page.Bind(find("snapshot"), PropertyTarget.Text, nameof(SharedText), PropertyBindingMode.OneTime);
+
+        page.Bind(find("slider"), PropertyTarget.Value, nameof(Progress), PropertyBindingMode.TwoWay);
+        page.Bind(find("progress"), PropertyTarget.Value, nameof(Progress));
+
+        void Bind(string id, string command) => page.Bind(find(id), PropertyTarget.Command, command);
+        Bind("increment", nameof(IncrementCommand));
+        Bind("reset", nameof(ResetCommand));
+        Bind("theme", nameof(ApplyThemeCommand));
+        Bind("dark", nameof(ApplyThemeCommand));
+        Bind("compact", nameof(ApplyThemeCommand));
+        Bind("icon_button", nameof(ShowNoticeCommand));
+        Bind("link", nameof(ShowNoticeCommand));
+        Bind("search", nameof(SubmitSearchCommand));
+        Bind("menu", nameof(SelectMenuCommand));
+        foreach (var action in new[] { "reset", "float", "hide", "show", "save", "restore" })
         {
-            using (var shared = app.CreateTextSource("Shared text"))
-            {
-                var nodes = new ShowcaseLayout(app).Build();
-                var controller = new ShowcaseController(app, id => nodes[id], count, shared);
-                controller.Connect();
-                controller.InitializeResources();
-                app.OpenWindow();
-                if (test)
-                {
-                    return controller.Verify() ? 0 : 1;
-                }
-                if (snapshot)
-                {
-                    controller.Snapshot(args[1]);
-                    return 0;
-                }
-                app.Run();
-                return 0;
-            }
+            find("dock_" + action).BindCommand(app.CreateCommand(_ => DockAction(action)));
         }
+        foreach (var (id, target) in new[] { ("show_popup", "popup"), ("show_dialog", "dialog"),
+                                           ("close_dialog", "dialog"), ("close_context", "context") })
+        {
+            find(id).BindCommand(app.CreateCommand(_ => Toggle(target)));
+        }
+        return page;
     }
-}
-catch (Exception error)
-{
-    Console.Error.WriteLine(error);
-    return 1;
 }

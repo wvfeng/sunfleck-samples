@@ -3,7 +3,7 @@ project(counter_cpp_fleck LANGUAGES C CXX)
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
   include(CTest)
-  find_package(Sunfleck 1.1.0 CONFIG REQUIRED)
+  find_package(Sunfleck 1.2.0 CONFIG REQUIRED)
 endif()
 
 add_executable(counter_cpp_fleck main.cpp)

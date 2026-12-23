@@ -15,10 +15,14 @@ static bool verify(sunfleck::App& app, sunfleck::FleckPage<ShowcaseModel>& page,
 {
     page.poll(0);
     app.activateButton();
-    if (page.takeError() || model.count() != 1 || app.findFleckNode("count").text() != "Count: 1") {
+    if (page.takeError() || model.count.value() != 1 || app.findFleckNode("count").text() != "Count: 1") {
         return false;
     }
-    model.sharedText().set("Updated by C++");
+    model.progress = 72;
+    if (app.findFleckNode("slider").value() != 72 || app.findFleckNode("progress").value() != 72) {
+        return false;
+    }
+    model.sharedText = "Updated by C++";
     if (app.findFleckNode("bound_editor").text() != "Updated by C++" ||
         app.findFleckNode("bound_peer").text() != "Updated by C++" ||
         app.findFleckNode("snapshot").text() != "Shared text") {

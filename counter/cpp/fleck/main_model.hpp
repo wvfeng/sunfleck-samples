@@ -1,32 +1,22 @@
 #pragma once
 
+#include <sunfleck/commands.hpp>
 #include <sunfleck/property_model.hpp>
 #include <chrono>
 #include <thread>
 
 class MainModel {
 public:
-    unsigned count() const noexcept { return count_; }
+    sunfleck::ObservableProperty<unsigned> count{0};
+    sunfleck::AsyncRelayCommand increment;
     std::string buttonText() const { return "Increment"; }
-    bool canIncrement() const noexcept { return count_ < 10; }
-    auto subscribePropertyChanged(sunfleck::PropertyChangedHandler handler)
-    {
-        return changed_.subscribe(std::move(handler));
-    }
-    explicit MainModel(sunfleck::App& app) : app_(app) {}
-    void increment(sunfleck::CancellationToken cancellation)
-    {
-        // Simulate a slow business operation.
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        app_.invokeAsync([this] {
-            ++count_;
-            changed_.notify("count");
-            changed_.notify("canIncrement");
-        }, cancellation).get();
-    }
 
-private:
-    sunfleck::App& app_;
-    unsigned count_ = 0;
-    sunfleck::PropertyChangedEvent changed_;
+    explicit MainModel(sunfleck::App& app)
+        : increment([this, &app](const auto&, sunfleck::CancellationToken token) {
+              std::this_thread::sleep_for(std::chrono::milliseconds(50));
+              app.invokeAsync([this] { count = count.value() + 1; }, token).get();
+          }, [this](const auto&) { return count.value() < 10; })
+    {
+        increment.dependsOn(count);
+    }
 };

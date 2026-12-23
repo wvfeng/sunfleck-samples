@@ -3,7 +3,11 @@
 using sunfleck::detail::check;
 
 ShowcaseModel::ShowcaseModel(sunfleck::App& app)
-    : app_(app), sharedText_(app.createTextSource("Shared text")) {}
+    : toggle([&app](const sunfleck::CommandParameter& parameter) {
+          const auto& id = std::get<std::string>(parameter);
+          auto node = app.findFleckNode(id.c_str());
+          node.setValue(!node.value());
+      }), app_(app) {}
 
 void ShowcaseModel::initializeResources()
 {
@@ -28,11 +32,6 @@ void ShowcaseModel::applyTheme(sunfleck::Node)
     app_.setTheme(static_cast<ui_builtin_theme>(preset), dark != 0, compact != 0);
 }
 
-void ShowcaseModel::followSlider(sunfleck::Node slider)
-{
-    app_.findFleckNode("progress").setValue(slider.value());
-}
-
 void ShowcaseModel::showNotice(sunfleck::Node)
 {
     app_.findFleckNode("notice").setText("Action received from the toolbar.");
@@ -43,16 +42,6 @@ void ShowcaseModel::submitSearch(sunfleck::Node editor)
     const auto text = editor.text();
     app_.findFleckNode("notice").setText(text.c_str());
 }
-
-void ShowcaseModel::toggle(const char* id)
-{
-    auto node = app_.findFleckNode(id);
-    node.setValue(!node.value());
-}
-
-void ShowcaseModel::togglePopup(sunfleck::Node) { toggle("popup"); }
-void ShowcaseModel::toggleDialog(sunfleck::Node) { toggle("dialog"); }
-void ShowcaseModel::toggleContext(sunfleck::Node) { toggle("context"); }
 
 void ShowcaseModel::selectMenu(sunfleck::Node menu)
 {

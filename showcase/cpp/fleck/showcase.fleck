@@ -75,16 +75,16 @@
           <Label Text="CheckBox / Switch / RadioButton"/>
           <CheckBox Text="CheckBox"/>
           <Switch Text="Switch"/>
-          <Flex><RadioButton Text="First" Value="1"/><RadioButton Text="Second"/></Flex>
+          <Flex><RadioButton Text="First" Value="true"/><RadioButton Text="Second"/></Flex>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="SpinBox / Slider / ProgressBar"/>
           <Label Text="SpinBox - Adjust the number"/>
           <SpinBox Value="12"/>
           <Label Text="Slider - Drag to update the ProgressBar"/>
-          <Slider Id="slider" Command="{Binding followSlider}" CommandMode="Sync" Value="35"/>
+          <Slider Id="slider" Value="{Binding progress, Mode=TwoWay}"/>
           <Label Text="ProgressBar - Follows the slider"/>
-          <ProgressBar Id="progress" Value="35"/>
+          <ProgressBar Id="progress" Value="{Binding progress}"/>
           <Label Text="Separator"/>
           <Separator/>
         </StackPanel></Border>
@@ -162,19 +162,19 @@
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Popup - Click the button to toggle"/>
-          <Button Id="show_popup" Command="{Binding togglePopup}" CommandMode="Sync" Content="Toggle popup"/>
+          <Button Id="show_popup" Command="{Binding toggle}" CommandParameter="popup" Content="Toggle popup"/>
           <Popup Id="popup" Anchor="show_popup"><InfoBar Text="Popup content"/></Popup>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Tooltip / ContextMenu - Hover or right-click"/>
           <Button Id="target" Content="Hover or right-click"/>
           <Tooltip Anchor="target"><TextBlock Text="Tooltip from an anchor reference"/></Tooltip>
-          <ContextMenu Id="context" Anchor="target"><Button Id="close_context" Command="{Binding toggleContext}" CommandMode="Sync" Content="Close context menu"/></ContextMenu>
+          <ContextMenu Id="context" Anchor="target"><Button Id="close_context" Command="{Binding toggle}" CommandParameter="context" Content="Close context menu"/></ContextMenu>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Dialog - Open and dismiss"/>
-          <Button Id="show_dialog" Command="{Binding toggleDialog}" CommandMode="Sync" Content="Open modal dialog"/>
-          <Dialog Id="dialog"><TextBlock Text="Modal dialog"/><Button Id="close_dialog" Command="{Binding toggleDialog}" CommandMode="Sync" Content="Close"/></Dialog>
+          <Button Id="show_dialog" Command="{Binding toggle}" CommandParameter="dialog" Content="Open modal dialog"/>
+          <Dialog Id="dialog"><TextBlock Text="Modal dialog"/><Button Id="close_dialog" Command="{Binding toggle}" CommandParameter="dialog" Content="Close"/></Dialog>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Spinner"/>

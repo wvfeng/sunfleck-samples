@@ -1,11 +1,22 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Sunfleck;
 
-internal sealed class ShowcaseController(App app, Func<string, Node> find, TextSource countText, TextSource sharedText)
+internal sealed partial class ShowcaseController(App app, Func<string, Node> find) : ObservableObject
 {
-    private int count;
+    [ObservableProperty] private int count;
+    [ObservableProperty] private int progress = 35;
+    [ObservableProperty] private string sharedText = "Shared text";
     private string? savedDockLayout;
 
-    private void DockAction(string action)
+    [RelayCommand]
+    private void Increment() => Count++;
+
+    [RelayCommand]
+    private void Reset() => Count = 0;
+
+    [RelayCommand]
+    internal void DockAction(string action)
     {
         var dock = app.CreateDock(find("dock"));
         switch (action)
@@ -43,29 +54,30 @@ internal sealed class ShowcaseController(App app, Func<string, Node> find, TextS
         }
     }
 
-    public void Connect()
+    [RelayCommand]
+    private void SubmitSearch() => find("notice").Text = find("search").Text;
+
+    [RelayCommand]
+    private void SelectMenu() => find(find("menu").Value == 0 ? "dialog" : "popup").Value = 1;
+
+    [RelayCommand]
+    private void ApplyTheme()
     {
-        find("count").BindText(countText);
-        find("bound_editor").BindText(sharedText, BindingMode.TwoWay);
-        find("bound_peer").BindText(sharedText, BindingMode.TwoWay);
-        find("snapshot").BindText(sharedText, BindingMode.OneTime);
-        foreach (var (id, action) in Actions())
-        {
-            find(id).BindCommand(app.CreateCommand(action));
-        }
+        var theme = (BuiltinTheme)find("theme").Value;
+        app.SetTheme(theme, find("dark").Value != 0, find("compact").Value != 0);
     }
 
-    public FleckDataContext ExportBindings()
+    [RelayCommand]
+    internal void Toggle(string id)
     {
-        var context = new FleckDataContext().AddText("CountText", countText).AddText("SharedText", sharedText);
-        foreach (var (id, action) in Actions())
-        {
-            context.AddCommand(id, app.CreateCommand(action));
-        }
-        return context;
+        var node = find(id);
+        node.Value = node.Value == 0 ? 1u : 0u;
     }
 
-    public void InitializeResources()
+    [RelayCommand]
+    private void ShowNotice() => find("notice").Text = "Action received from the toolbar.";
+
+    private void InitializeResources()
     {
         find("theme").Value = (uint)BuiltinTheme.SunfleckLite;
         find("items").SetItems("One", "Two", "Three");
@@ -76,97 +88,43 @@ internal sealed class ShowcaseController(App app, Func<string, Node> find, TextS
         }
     }
 
-    private (string Id, Action<Node> Action)[] Actions() =>
-    [
-        ("dock_reset", _ => DockAction("reset")),
-        ("dock_float", _ => DockAction("float")),
-        ("dock_hide", _ => DockAction("hide")),
-        ("dock_show", _ => DockAction("show")),
-        ("dock_save", _ => DockAction("save")),
-        ("dock_restore", _ => DockAction("restore")),
-        ("increment", _ => countText.Set($"Count: {++count}")),
-        ("reset", _ =>
+    public static int Run(string[] args, Func<App, Func<string, Node>> layout,
+        Func<App, ShowcaseController, PropertyModel> bind)
+    {
+        bool snapshot = args.Length == 2 && args[0] == "--snapshot";
+        bool test = args.Length == 1 && args[0] == "--test";
+        if (args.Length != 0 && !test && !snapshot)
         {
-            count = 0;
-            countText.Set("Count: 0");
-        }),
-        ("theme", _ => ApplyTheme()),
-        ("dark", _ => ApplyTheme()),
-        ("compact", _ => ApplyTheme()),
-        ("slider", node => find("progress").Value = node.Value),
-        ("icon_button", _ => ShowNotice()),
-        ("link", _ => ShowNotice()),
-        ("search", node => find("notice").Text = node.Text),
-        ("show_popup", _ => Toggle("popup")),
-        ("show_dialog", _ => Toggle("dialog")),
-        ("close_dialog", _ => Toggle("dialog")),
-        ("close_context", _ => Toggle("context")),
-        ("menu", node => find(node.Value == 0 ? "dialog" : "popup").Value = 1)
-    ];
-
-    private void ApplyTheme()
-    {
-        var theme = (BuiltinTheme)find("theme").Value;
-        app.SetTheme(theme, find("dark").Value != 0, find("compact").Value != 0);
-    }
-
-    private void Toggle(string id)
-    {
-        var node = find(id);
-        node.Value = node.Value == 0 ? 1u : 0u;
-    }
-
-    private void ShowNotice() => find("notice").Text = "Action received from the toolbar.";
-
-    public void Snapshot(string path)
-    {
-        using (var stream = File.Create(path))
+            return 1;
+        }
+        try
         {
-            for (uint page = 0; page < 6; page++)
+            bool headless = test || snapshot;
+            using (var app = new App(headless ? Renderer.Software : Renderer.Auto, headless, showRenderer: true))
             {
-                find("pages").Value = page;
-                app.Poll();
-                stream.Write(app.ReadPixels().Rgba);
+                var model = new ShowcaseController(app, layout(app));
+                using (var page = bind(app, model))
+                {
+                    model.InitializeResources();
+                    app.OpenWindow();
+                    if (test)
+                    {
+                        return model.Verify() ? 0 : 1;
+                    }
+                    if (snapshot)
+                    {
+                        model.Snapshot(args[1]);
+                        return 0;
+                    }
+                    app.Run();
+                    return 0;
+                }
             }
         }
-    }
-
-    public bool Verify()
-    {
-        app.Poll();
-        app.ActivateButton();
-        if (find("count").Text != "Count: 1")
+        catch (Exception error)
         {
-            return false;
+            Console.Error.WriteLine(error);
+            return 1;
         }
-
-        sharedText.Set("Updated by C#");
-        if (find("bound_editor").Text != "Updated by C#" ||
-            find("bound_peer").Text != "Updated by C#" || find("snapshot").Text != "Shared text")
-        {
-            return false;
-        }
-
-        find("theme").Value = (uint)BuiltinTheme.Material3;
-        find("dark").Value = 1;
-        ApplyTheme();
-        app.Poll();
-        var frame = app.ReadPixels();
-        // Sample the padding, away from the antialiased corner rim.
-        int background = frame.Width >= 16 && frame.Height >= 8
-            ? checked((int)(((frame.Height - 8) * frame.Width + frame.Width - 16) * 4)) : 0;
-        if (frame.Width != 1000 || frame.Height != 760 ||
-            frame.Rgba[background] != 0x17 || frame.Rgba[background + 1] != 0x12 || frame.Rgba[background + 2] != 0x1b)
-        {
-            return false;
-        }
-
-        for (uint page = 0; page < 5; page++)
-        {
-            find("pages").Value = page;
-            app.Poll();
-        }
-        app.ActivateButton();
-        return find("popup").Value == 1;
     }
 }

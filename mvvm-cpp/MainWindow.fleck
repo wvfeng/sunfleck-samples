@@ -1,0 +1,20 @@
+<Window xmlns="urn:sunfleck:v1" xmlns:vm="cpp-namespace:Inventory" Model="vm:Desktop"
+        Title="Inventory" Width="580" Height="360">
+  <Grid RowDefinitions="Auto,*">
+    <TextBox Id="title" Text="{Binding Title, Mode=TwoWay}"/>
+    <DataGrid Id="grid" Grid.Row="1" ItemsSource="{Binding Rows}" ItemModel="vm:Row"
+              SelectedItems="{Binding Chosen}" SelectionMode="Multiple">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{Binding Title}" Binding="{Binding Name}"/>
+        <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+        <DataGridTemplateColumn Header="Action">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <Button Content="Toggle" Command="{Binding Toggle}"/>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</Window>

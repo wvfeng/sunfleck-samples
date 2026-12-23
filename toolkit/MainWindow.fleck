@@ -1,0 +1,22 @@
+<Window xmlns="urn:sunfleck:v1" xmlns:vm="clr-namespace:Services" Model="vm:Desktop"
+        Title="Services" Width="540" Height="380">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,*">
+    <TextBox Id="name" Text="{Binding Editor.Name, Mode=TwoWay}"/>
+    <TextBlock Grid.Row="1" Id="preview" Text="{Binding Editor.Name}"/>
+    <Grid Grid.Row="2" ColumnDefinitions="*,*">
+      <Button Id="run" Content="Edit selected" Command="{Binding Action}" CommandParameter="{Binding Selected}"/>
+      <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshCommand}"/>
+    </Grid>
+    <DataGrid Id="list" Grid.Row="3" ItemsSource="{Binding View}" ItemModel="vm:Service" SelectedItem="{Binding Selected}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Edit one" Binding="{Binding Name}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <DataGrid Id="grid" Grid.Row="4" ItemsSource="{Binding Rows}" ItemModel="vm:Service"
+              SelectionMode="Multiple" SelectedItems="{Binding Chosen}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Service" Binding="{Binding Name}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</Window>

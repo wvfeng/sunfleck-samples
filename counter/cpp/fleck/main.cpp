@@ -19,7 +19,7 @@ static bool finish(sunfleck::FleckPage<MainModel>& page)
     return !page.busy();
 }
 
-static bool verify(sunfleck::App& app, sunfleck::FleckPage<MainModel>& page, const MainModel& model)
+static bool verify(sunfleck::App& app, sunfleck::FleckPage<MainModel>& page, MainModel& model)
 {
     auto label = app.findFleckNode("count");
     auto button = app.findFleckNode("increment");
@@ -29,16 +29,24 @@ static bool verify(sunfleck::App& app, sunfleck::FleckPage<MainModel>& page, con
         return false;
     }
     app.activateButton();
-    if (model.count() != 0 || label.text() != "Count: 0" || button.text() != "Increment" ||
-        !finish(page) || model.count() != 1 || label.text() != "Count: 1" ||
+    if (model.count.value() != 0 || label.text() != "Count: 0" || button.text() != "Increment" ||
+        !finish(page) || model.count.value() != 1 || label.text() != "Count: 1" ||
         button.text() != "Increment") {
         return false;
     }
 
     app.activateButton();
     button.setText("Custom label");
-    return page.busy() && finish(page) && model.count() == 2 &&
-        label.text() == "Count: 2" && button.text() == "Custom label";
+    if (!page.busy() || !finish(page) || model.count.value() != 2 ||
+        label.text() != "Count: 2" || button.text() != "Custom label") {
+        return false;
+    }
+    model.count = 10;
+    if (button.enabled()) {
+        return false;
+    }
+    model.count = 9;
+    return button.enabled();
 }
 
 

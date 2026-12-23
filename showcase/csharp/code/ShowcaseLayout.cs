@@ -190,11 +190,9 @@ internal sealed class ShowcaseLayout(App app)
         var spinBox = Add(rangeExample, NodeKind.SpinBox);
         spinBox.Value = 12;
         Add(rangeExample, NodeKind.Label, "Slider - Drag to update the ProgressBar");
-        var slider = Add(rangeExample, NodeKind.Slider, id: "slider");
-        slider.Value = 35;
+        Add(rangeExample, NodeKind.Slider, id: "slider");
         Add(rangeExample, NodeKind.Label, "ProgressBar - Follows the slider");
-        var progress = Add(rangeExample, NodeKind.ProgressBar, id: "progress");
-        progress.Value = 35;
+        Add(rangeExample, NodeKind.ProgressBar, id: "progress");
         Add(rangeExample, NodeKind.Label, "Separator");
         Add(rangeExample, NodeKind.Separator);
         var editorExample = Section(scrollView);

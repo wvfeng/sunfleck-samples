@@ -1,34 +1,30 @@
 #pragma once
 
 #include <source_location>
-#include <sunfleck/ui.hpp>
+#include <sunfleck/commands.hpp>
+#include <sunfleck/property_model.hpp>
 #include "../../dock_demo.h"
 
 class ShowcaseModel {
 public:
     explicit ShowcaseModel(sunfleck::App& app);
-    // Keep each source marker directly above the accessor it describes.
+    // Keep each source marker directly above the field it describes.
     static constexpr auto countSource = std::source_location::current();
-    unsigned count() const noexcept { return count_; }
+    sunfleck::ObservableProperty<unsigned> count{0};
     static constexpr auto sharedTextSource = std::source_location::current();
-    const sunfleck::TextSource& sharedText() const noexcept { return sharedText_; }
+    sunfleck::ObservableProperty<std::string> sharedText{"Shared text"};
 
+    sunfleck::ObservableProperty<int> progress{35};
     void initializeResources();
-    void increment(sunfleck::Node) noexcept { ++count_; }
-    void reset(sunfleck::Node) noexcept { count_ = 0; }
+    void increment(sunfleck::Node) noexcept { count = count.value() + 1; }
+    void reset(sunfleck::Node) noexcept { count = 0; }
     void applyTheme(sunfleck::Node);
-    void followSlider(sunfleck::Node slider);
     void showNotice(sunfleck::Node);
     void submitSearch(sunfleck::Node editor);
-    void togglePopup(sunfleck::Node);
-    void toggleDialog(sunfleck::Node);
-    void toggleContext(sunfleck::Node);
+    sunfleck::RelayCommand toggle;
     void selectMenu(sunfleck::Node menu);
 
 private:
-    void toggle(const char* id);
     sunfleck::App& app_;
-    sunfleck::TextSource sharedText_;
-    unsigned count_ = 0;
     sunfleck_dock_demo dock_demo_{};
 };

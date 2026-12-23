@@ -9,6 +9,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <Compile Include="../ShowcaseTests.cs" Link="ShowcaseTests.cs" />
     <Compile Include="../ShowcaseController.cs" Link="ShowcaseController.cs" />
   </ItemGroup>
 </Project>

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Window xmlns="urn:sunfleck:v1" Title="Sunfleck Showcase" Width="1000" Height="760">
+<Window xmlns="urn:sunfleck:v1" Model="ShowcaseController" Title="Sunfleck Showcase" Width="1000" Height="760">
   <NavigationView Id="pages">
     <TabItem Text="Theme">
       <ScrollView>
         <TextBlock Text="Sunfleck 组件展厅 · 主题和命令"/>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="ComboBox / Switch - Appearance"/>
-          <ComboBox Id="theme" Command="{Binding theme}"><ListItem Text="Fluent 2"/><ListItem Text="Material 3"/><ListItem Text="Radix Themes"/><ListItem Text="Apple Liquid Glass"/><ListItem Text="Sunfleck Lite"/></ComboBox>
-          <Switch Id="dark" Command="{Binding dark}" Text="Dark appearance"/>
-          <Switch Id="compact" Command="{Binding compact}" Text="Compact density"/>
+          <ComboBox Id="theme" Command="{Binding ApplyThemeCommand}"><ListItem Text="Fluent 2"/><ListItem Text="Material 3"/><ListItem Text="Radix Themes"/><ListItem Text="Apple Liquid Glass"/><ListItem Text="Sunfleck Lite"/></ComboBox>
+          <Switch Id="dark" Command="{Binding ApplyThemeCommand}" Text="Dark appearance"/>
+          <Switch Id="compact" Command="{Binding ApplyThemeCommand}" Text="Compact density"/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Border / Button - Counter commands"/>
-          <TextBlock Id="count" Text="{Binding CountText}"/>
-          <Button Id="increment" Command="{Binding increment}" Content="Increment via Command"/>
-          <Button Id="reset" Command="{Binding reset}" Content="Reset counter"/>
+          <TextBlock Id="count" Text="{Binding Count, StringFormat='Count: {0}'}"/>
+          <Button Id="increment" Command="{Binding IncrementCommand}" Content="Increment via Command"/>
+          <Button Id="reset" Command="{Binding ResetCommand}" Content="Reset counter"/>
         </StackPanel></Border>
       </ScrollView>
     </TabItem>
@@ -65,9 +65,9 @@
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="ToolBar / InfoBar - Click an action"/>
           <ToolBar>
-            <Button Id="icon_button" Command="{Binding icon_button}" Text="Button"/>
+            <Button Id="icon_button" Command="{Binding ShowNoticeCommand}" Text="Button"/>
             <ToggleButton Text="ToggleButton"/>
-            <Hyperlink Id="link" Command="{Binding link}" Text="Hyperlink: show message"/>
+            <Hyperlink Id="link" Command="{Binding ShowNoticeCommand}" Text="Hyperlink: show message"/>
           </ToolBar>
           <InfoBar Id="notice" Text="Try the toolbar or submit a search."/>
         </StackPanel></Border>
@@ -75,16 +75,16 @@
           <Label Text="CheckBox / Switch / RadioButton"/>
           <CheckBox Text="CheckBox"/>
           <Switch Text="Switch"/>
-          <Flex><RadioButton Text="First" Value="1"/><RadioButton Text="Second"/></Flex>
+          <Flex><RadioButton Text="First" Value="true"/><RadioButton Text="Second"/></Flex>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="SpinBox / Slider / ProgressBar"/>
           <Label Text="SpinBox - Adjust the number"/>
           <SpinBox Value="12"/>
           <Label Text="Slider - Drag to update the ProgressBar"/>
-          <Slider Id="slider" Command="{Binding slider}" Value="35"/>
+          <Slider Id="slider" Value="{Binding Progress, Mode=TwoWay}"/>
           <Label Text="ProgressBar - Follows the slider"/>
-          <ProgressBar Id="progress" Value="35"/>
+          <ProgressBar Id="progress" Value="{Binding Progress}"/>
           <Label Text="Separator"/>
           <Separator/>
         </StackPanel></Border>
@@ -108,7 +108,7 @@
           <Label Text="TextBox (multiline)"/>
           <TextBox AcceptsReturn="true" Text="First line&#10;第二行"/>
           <Label Text="Search - Submit to update the InfoBar"/>
-          <TextBox Id="search" PlaceholderText="Search" IsClearButtonEnabled="true" Command="{Binding search}"/>
+          <TextBox Id="search" PlaceholderText="Search" IsClearButtonEnabled="true" Command="{Binding SubmitSearchCommand}"/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Image / Icon"/>
@@ -158,23 +158,23 @@
       <ScrollView>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="MenuBar / ComboBox - Open Actions"/>
-          <MenuBar><ComboBox Id="menu" Command="{Binding menu}" Text="Actions"><ListItem Text="Show dialog"/><ListItem Text="Show popup"/></ComboBox></MenuBar>
+          <MenuBar><ComboBox Id="menu" Command="{Binding SelectMenuCommand}" Text="Actions"><ListItem Text="Show dialog"/><ListItem Text="Show popup"/></ComboBox></MenuBar>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Popup - Click the button to toggle"/>
-          <Button Id="show_popup" Command="{Binding show_popup}" Content="Toggle popup"/>
+          <Button Id="show_popup" Command="{Binding ToggleCommand}" CommandParameter="popup" Content="Toggle popup"/>
           <Popup Id="popup" Anchor="show_popup"><InfoBar Text="Popup content"/></Popup>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Tooltip / ContextMenu - Hover or right-click"/>
           <Button Id="target" Content="Hover or right-click"/>
           <Tooltip Anchor="target"><TextBlock Text="Tooltip from an anchor reference"/></Tooltip>
-          <ContextMenu Id="context" Anchor="target"><Button Id="close_context" Command="{Binding close_context}" Content="Close context menu"/></ContextMenu>
+          <ContextMenu Id="context" Anchor="target"><Button Id="close_context" Command="{Binding ToggleCommand}" CommandParameter="context" Content="Close context menu"/></ContextMenu>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Dialog - Open and dismiss"/>
-          <Button Id="show_dialog" Command="{Binding show_dialog}" Content="Open modal dialog"/>
-          <Dialog Id="dialog"><TextBlock Text="Modal dialog"/><Button Id="close_dialog" Command="{Binding close_dialog}" Content="Close"/></Dialog>
+          <Button Id="show_dialog" Command="{Binding ToggleCommand}" CommandParameter="dialog" Content="Open modal dialog"/>
+          <Dialog Id="dialog"><TextBlock Text="Modal dialog"/><Button Id="close_dialog" Command="{Binding ToggleCommand}" CommandParameter="dialog" Content="Close"/></Dialog>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Spinner"/>
@@ -188,12 +188,12 @@
     </TabItem>
     <TabItem Text="Dock">
       <ToolBar>
-        <Button Id="dock_reset" Command="{Binding dock_reset}" Content="Reset layout"/>
-        <Button Id="dock_float" Command="{Binding dock_float}" Content="Float editor"/>
-        <Button Id="dock_hide" Command="{Binding dock_hide}" Content="Auto hide"/>
-        <Button Id="dock_show" Command="{Binding dock_show}" Content="Show tools"/>
-        <Button Id="dock_save" Command="{Binding dock_save}" Content="Save layout"/>
-        <Button Id="dock_restore" Command="{Binding dock_restore}" Content="Restore layout"/>
+        <Button Id="dock_reset" Command="{Binding DockActionCommand}" CommandParameter="reset" Content="Reset layout"/>
+        <Button Id="dock_float" Command="{Binding DockActionCommand}" CommandParameter="float" Content="Float editor"/>
+        <Button Id="dock_hide" Command="{Binding DockActionCommand}" CommandParameter="hide" Content="Auto hide"/>
+        <Button Id="dock_show" Command="{Binding DockActionCommand}" CommandParameter="show" Content="Show tools"/>
+        <Button Id="dock_save" Command="{Binding DockActionCommand}" CommandParameter="save" Content="Save layout"/>
+        <Button Id="dock_restore" Command="{Binding DockActionCommand}" CommandParameter="restore" Content="Restore layout"/>
       </ToolBar>
       <DockHost Id="dock">
         <DockSplit Orientation="Horizontal" Ratio="50">

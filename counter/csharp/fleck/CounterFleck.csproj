@@ -10,6 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <SunfleckModel Include="CounterModel" />
     <!-- The running application watches Fleck itself; saving a page must not restart it. -->
     <None Update="counter.fleck" Watch="false" />

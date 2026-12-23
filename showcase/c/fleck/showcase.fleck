@@ -75,7 +75,7 @@
           <Label Text="CheckBox / Switch / RadioButton"/>
           <CheckBox Text="CheckBox"/>
           <Switch Text="Switch"/>
-          <Flex><RadioButton Text="First" Value="1"/><RadioButton Text="Second"/></Flex>
+          <Flex><RadioButton Text="First" Value="true"/><RadioButton Text="Second"/></Flex>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="SpinBox / Slider / ProgressBar"/>
