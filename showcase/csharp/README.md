@@ -12,4 +12,4 @@ dotnet run --project fleck -- --test
 dotnet run --project code -- --test
 ```
 
-参见[示例索引](../../README.md)和 [C# 接入](https://github.com/wvfeng/sunfleck-docs/blob/v1.2.0/guides/csharp.md)。
+参见[示例索引](../../README.md)和 [C# 接入](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.0/guides/csharp.md)。

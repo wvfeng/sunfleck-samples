@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(mvvm_cpp LANGUAGES C CXX)
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
-  find_package(Sunfleck 1.2.0 CONFIG REQUIRED)
+  find_package(Sunfleck 1.3.0 CONFIG REQUIRED)
 endif()
 sunfleck_compile_page(mvvm_page INPUT MainWindow.fleck OUTPUT inventory.c
   FORMAT c SYMBOL inventory BINDINGS inventory.hpp)

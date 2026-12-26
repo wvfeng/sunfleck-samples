@@ -1,6 +1,6 @@
 # Sunfleck Samples
 
-[计数器](counter)与[组件展厅](showcase)各有 C、C++、C# 的纯代码版和 Fleck 版。使用 1.2.0 桌面 SDK，C# 项目需要 .NET 10。带 Toolkit 的项目在首次构建时还原 CommunityToolkit.Mvvm 8.4.2。参见[强类型绑定入门](https://github.com/wvfeng/sunfleck-docs/blob/v1.2.0/guides/mvvm.md)。
+[计数器](counter)与[组件展厅](showcase)各有 C、C++、C# 的纯代码版和 Fleck 版。使用 1.3.0 桌面 SDK，C# 项目需要 .NET 10。带 Toolkit 的项目在首次构建时还原 CommunityToolkit.Mvvm 8.4.2。参见[强类型绑定入门](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.0/guides/mvvm.md)。
 
 | 想了解的用法 | 从这里开始 |
 | --- | --- |
@@ -31,7 +31,7 @@ dotnet run --project toolkit -- --test
 dotnet run --project toolkit
 ```
 
-在上方表格选择一行后，单击 Edit selected，再修改文本框。预览和两个表格共享服务对象。Refresh 模拟一次可取消的异步加载，完成后刷新上方视图。下方表格独立支持多选。无窗口测试还覆盖嵌套验证、排序筛选、命令状态、并发、异常、取消和关闭。参见[绑定指南](https://github.com/wvfeng/sunfleck-docs/blob/v1.2.0/guides/bindings.md)。
+在上方表格选择一行后，单击 Edit selected，再修改文本框。预览和两个表格共享服务对象。Refresh 模拟一次可取消的异步加载，完成后刷新上方视图。下方表格独立支持多选。无窗口测试还覆盖嵌套验证、排序筛选、命令状态、并发、异常、取消和关闭。参见[绑定指南](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.0/guides/bindings.md)。
 
 项目通过 `SunfleckBindingPage` 启用构建期检查，启动时用 `RegisterFleckBindings()` 注册直接访问属性的委托。`--test` 还会断言页面没有使用反射适配，并输出绑定统计。Windows x64 上可以在具备 MSVC 工具链的终端验证两种发布方式。
 
@@ -46,7 +46,7 @@ dotnet publish toolkit -c Release -r win-x64 --self-contained -p:PublishAot=true
 
 ## 多模型数据绑定
 
-[C++](mvvm-cpp) 与 [C#](mvvm-csharp) 两个独立示例使用 1.2.0 SDK。修改上方文本框可以观察列标题变化。单击行内按钮可以切换服务状态。页面在加载后动态添加第二行并选中第一行。`--test` 在无界面模式验证选择回写和移动行。
+[C++](mvvm-cpp) 与 [C#](mvvm-csharp) 两个独立示例使用 1.3.0 SDK。修改上方文本框可以观察列标题变化。单击行内按钮可以切换服务状态。页面在加载后动态添加第二行并选中第一行。`--test` 在无界面模式验证选择回写和移动行。
 
 ```powershell
 $sdk = (Resolve-Path ../sdk/local/windows-x64).Path
