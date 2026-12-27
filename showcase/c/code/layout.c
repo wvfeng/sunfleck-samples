@@ -175,29 +175,69 @@ static void build_inputs(layout_builder* layout)
     add(layout, toolbar_example, UI_LABEL, "ToolBar / InfoBar - Click an action");
     ui_node* toolbar = add(layout, toolbar_example, UI_TOOL_BAR, NULL);
     handles[SHOWCASE_ICON_BUTTON] = add(layout, toolbar, UI_BUTTON, "Button");
-    add(layout, toolbar, UI_TOGGLE_BUTTON, "ToggleButton");
+    ui_node* toggle = add(layout, toolbar, UI_TOGGLE_BUTTON, "ToggleButton");
+    check_result(layout, ui_node_set_value(toggle, 2));
     handles[SHOWCASE_LINK] = add(layout, toolbar, UI_HYPERLINK, "Hyperlink: show message");
     handles[SHOWCASE_NOTICE] = add(layout, toolbar_example, UI_INFO_BAR, "Try the toolbar or submit a search.");
     ui_node* choice_example = section(layout, content);
     add(layout, choice_example, UI_LABEL, "CheckBox / Switch / RadioButton");
-    add(layout, choice_example, UI_CHECK_BOX, "CheckBox");
-    add(layout, choice_example, UI_SWITCH, "Switch");
+    ui_node* defaults = add(layout, choice_example, UI_FLEX, NULL);
+    add(layout, defaults, UI_CHECK_BOX, "CheckBox");
+    ui_node* custom = add(layout, defaults, UI_CHECK_BOX, "Custom icon");
+    ui_binding_value icon = {UI_VALUE_STRING};
+    icon.string = "Pin";
+    check_result(layout, ui_node_set_property(custom, UI_PROPERTY_ICON, &icon));
+    check_result(layout, ui_node_set_value(custom, 1));
+    ui_node* locked = add(layout, defaults, UI_CHECK_BOX, "Disabled");
+    check_result(layout, ui_node_set_value(locked, 1));
+    check_result(layout, ui_node_set_enabled(locked, 0));
+    ui_node* states = add(layout, choice_example, UI_FLEX, NULL);
+    const char* const check_labels[] = {"Unchecked", "Checked", "Indeterminate"};
+    ui_binding_value three_state = {UI_VALUE_BOOL};
+    three_state.integer = 1;
+    for (unsigned i = 0; i < 3; ++i) {
+        ui_node* option = add(layout, states, UI_CHECK_BOX, check_labels[i]);
+        check_result(layout, ui_node_set_height(option, 72));
+        check_result(layout, ui_node_set_property(option, UI_PROPERTY_IS_THREE_STATE, &three_state));
+        check_result(layout, ui_node_set_value(option, i));
+    }
+    ui_node* switches = add(layout, choice_example, UI_FLEX, NULL);
+    add(layout, switches, UI_SWITCH, "Switch");
+    ui_node* enlarged = add(layout, switches, UI_SWITCH, "Large switch");
+    check_result(layout, ui_node_set_height(enlarged, 54));
+    check_result(layout, ui_node_set_value(enlarged, 1));
+    ui_node* disabled_switch = add(layout, switches, UI_SWITCH, "Disabled");
+    check_result(layout, ui_node_set_height(disabled_switch, 54));
+    check_result(layout, ui_node_set_value(disabled_switch, 1));
+    check_result(layout, ui_node_set_enabled(disabled_switch, 0));
 
     ui_node* radio_group = add(layout, choice_example, UI_FLEX, NULL);
     ui_node* first = add(layout, radio_group, UI_RADIO_BUTTON, "First");
-    add(layout, radio_group, UI_RADIO_BUTTON, "Second");
+    ui_node* second = add(layout, radio_group, UI_RADIO_BUTTON, "Second");
+    ui_node* disabled_radio = add(layout, radio_group, UI_RADIO_BUTTON, "Disabled");
+    check_result(layout, ui_node_set_height(second, 54));
+    check_result(layout, ui_node_set_height(disabled_radio, 54));
+    check_result(layout, ui_node_set_enabled(disabled_radio, 0));
     check_result(layout, ui_node_set_value(first, 1));
 
     ui_node* range_example = section(layout, content);
     add(layout, range_example, UI_LABEL, "SpinBox / Slider / ProgressBar");
-    add(layout, range_example, UI_LABEL, "SpinBox - Adjust the number");
+    add(layout, range_example, UI_LABEL, "SpinBox - 2 to 200 in steps of 2");
     ui_node* spin = add(layout, range_example, UI_SPIN_BOX, NULL);
     check_result(layout, ui_node_set_value(spin, 12));
+    ui_binding_value limit = {UI_VALUE_INT};
+    limit.integer = 2;
+    check_result(layout, ui_node_set_property(spin, UI_PROPERTY_MINIMUM, &limit));
+    check_result(layout, ui_node_set_property(spin, UI_PROPERTY_SMALL_CHANGE, &limit));
+    limit.integer = 200;
+    check_result(layout, ui_node_set_property(spin, UI_PROPERTY_MAXIMUM, &limit));
     add(layout, range_example, UI_LABEL, "Slider - Drag to update the ProgressBar");
     handles[SHOWCASE_SLIDER] = add(layout, range_example, UI_SLIDER, NULL);
+    check_result(layout, ui_node_set_height(handles[SHOWCASE_SLIDER], 48));
     check_result(layout, ui_node_set_value(handles[SHOWCASE_SLIDER], 35));
     add(layout, range_example, UI_LABEL, "ProgressBar - Follows the slider");
     handles[SHOWCASE_PROGRESS] = add(layout, range_example, UI_PROGRESS_BAR, NULL);
+    check_result(layout, ui_node_set_height(handles[SHOWCASE_PROGRESS], 48));
     check_result(layout, ui_node_set_value(handles[SHOWCASE_PROGRESS], 35));
     add(layout, range_example, UI_LABEL, "Separator");
     add(layout, range_example, UI_SEPARATOR, NULL);
@@ -206,6 +246,7 @@ static void build_inputs(layout_builder* layout)
     add(layout, editor_example, UI_LABEL, "Label / TextBox - Click the label to focus");
     ui_node* label = add(layout, editor_example, UI_LABEL, "Click this label to focus the editor");
     handles[SHOWCASE_EDITOR] = add(layout, editor_example, UI_TEXT_BOX, "Edit this text / 编辑");
+    check_result(layout, ui_node_set_is_clear_button_enabled(handles[SHOWCASE_EDITOR], 1));
     check_result(layout, ui_node_set_anchor(label, handles[SHOWCASE_EDITOR]));
     ui_node* binding_example = section(layout, content);
     add(layout, binding_example, UI_LABEL, "TextBox - TwoWay and OneTime bindings");
@@ -249,6 +290,7 @@ static void build_data(layout_builder* layout)
     add(layout, combo, UI_LIST_ITEM, "Alpha");
     add(layout, combo, UI_LIST_ITEM, "Beta");
     add(layout, combo, UI_LIST_ITEM, "Gamma");
+    check_result(layout, ui_node_set_value(combo, 1));
 
     ui_node* list_example = section(layout, content);
     add(layout, list_example, UI_LABEL, "ListView / ListItem");
@@ -338,7 +380,8 @@ static void build_overlays(layout_builder* layout)
 
     ui_node* spinner_example = section(layout, content);
     add(layout, spinner_example, UI_LABEL, "Spinner");
-    add(layout, spinner_example, UI_SPINNER, NULL);
+    ui_node* spinner = add(layout, spinner_example, UI_SPINNER, NULL);
+    check_result(layout, ui_node_set_height(spinner, 54));
     ui_node* tabs_example = section(layout, content);
     add(layout, tabs_example, UI_LABEL, "TabView / TabItem");
     ui_node* tabs = add(layout, tabs_example, UI_TAB_VIEW, NULL);

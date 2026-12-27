@@ -66,32 +66,49 @@
           <Label Text="ToolBar / InfoBar - Click an action"/>
           <ToolBar>
             <Button Id="icon_button" Text="Button"/>
-            <ToggleButton Text="ToggleButton"/>
+            <ToggleButton Text="ToggleButton" IsChecked="null"/>
             <Hyperlink Id="link" Text="Hyperlink: show message"/>
           </ToolBar>
           <InfoBar Id="notice" Text="Try the toolbar or submit a search."/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="CheckBox / Switch / RadioButton"/>
-          <CheckBox Text="CheckBox"/>
-          <Switch Text="Switch"/>
-          <Flex><RadioButton Text="First" Value="true"/><RadioButton Text="Second"/></Flex>
+          <Flex>
+            <CheckBox Text="CheckBox"/>
+            <CheckBox Text="Custom icon" Icon="Pin" IsChecked="true"/>
+            <CheckBox Text="Disabled" IsChecked="true" IsEnabled="false"/>
+          </Flex>
+          <Flex>
+            <CheckBox Text="Unchecked" Height="72" IsThreeState="true" IsChecked="false"/>
+            <CheckBox Text="Checked" Height="72" IsThreeState="true" IsChecked="true"/>
+            <CheckBox Text="Indeterminate" Height="72" IsThreeState="true" IsChecked="null"/>
+          </Flex>
+          <Flex>
+            <Switch Text="Switch"/>
+            <Switch Text="Large switch" Height="54" IsChecked="true"/>
+            <Switch Text="Disabled" Height="54" IsChecked="true" IsEnabled="false"/>
+          </Flex>
+          <Flex>
+            <RadioButton Text="First" IsChecked="true"/>
+            <RadioButton Text="Second" Height="54"/>
+            <RadioButton Text="Disabled" Height="54" IsEnabled="false"/>
+          </Flex>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="SpinBox / Slider / ProgressBar"/>
-          <Label Text="SpinBox - Adjust the number"/>
-          <SpinBox Value="12"/>
+          <Label Text="SpinBox - 2 to 200 in steps of 2"/>
+          <SpinBox Minimum="2" Maximum="200" SmallChange="2" Value="12"/>
           <Label Text="Slider - Drag to update the ProgressBar"/>
-          <Slider Id="slider" Value="35"/>
+          <Slider Id="slider" Height="48" Value="35"/>
           <Label Text="ProgressBar - Follows the slider"/>
-          <ProgressBar Id="progress" Value="35"/>
+          <ProgressBar Id="progress" Height="48" Value="35"/>
           <Label Text="Separator"/>
           <Separator/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Label / TextBox - Click the label to focus"/>
           <Label Text="Click this label to focus the editor" Anchor="editor"/>
-          <TextBox Id="editor" Text="Edit this text / 编辑"/>
+          <TextBox Id="editor" IsClearButtonEnabled="true" Text="Edit this text / 编辑"/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="TextBox - TwoWay and OneTime bindings"/>
@@ -120,7 +137,7 @@
       <ScrollView>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="ComboBox / ListItem"/>
-          <ComboBox><ListItem Text="Alpha"/><ListItem Text="Beta"/><ListItem Text="Gamma"/></ComboBox>
+          <ComboBox SelectedIndex="1"><ListItem Text="Alpha"/><ListItem Text="Beta"/><ListItem Text="Gamma"/></ComboBox>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="ListView / ListItem"/>
@@ -132,7 +149,7 @@
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="TreeView / TreeItem"/>
-          <TreeView><TreeItem Text="level 1, item 1" Value="1"><TreeItem Text="level 2, item 1"/><TreeItem Text="level 2, item 2"/><TreeItem Text="level 2, item 3"/></TreeItem><TreeItem Text="level 1, item 2"><TreeItem Text="level 2, item 1"/></TreeItem><TreeItem Text="level 1, item 3"/></TreeView>
+          <TreeView><TreeItem Text="level 1, item 1" IsExpanded="true"><TreeItem Text="level 2, item 1"/><TreeItem Text="level 2, item 2"/><TreeItem Text="level 2, item 3"/></TreeItem><TreeItem Text="level 1, item 2"><TreeItem Text="level 2, item 1"/></TreeItem><TreeItem Text="level 1, item 3"/></TreeView>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="DataGrid / Border / TextBox"/>
@@ -178,7 +195,7 @@
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Spinner"/>
-          <Spinner/>
+          <Spinner Height="54"/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="TabView / TabItem"/>
