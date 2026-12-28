@@ -76,7 +76,6 @@ internal static partial class Program
                     app.ActivateButton();
                     closing = model.RefreshCommand.ExecutionTask!;
                     Check(!closing.IsCompleted, "Closing with outstanding work");
-                    model.RefreshCommand.Cancel();
                 }
             }
         }

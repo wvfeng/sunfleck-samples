@@ -25,12 +25,12 @@ static bool verify(sunfleck::App& app, sunfleck::FleckPage<MainModel>& page, Mai
     auto button = app.findFleckNode("increment");
     page.poll(0);
     app.activateButton();
-    if (!page.busy() || button.text() != "Increment") {
+    if (!page.busy() || button.enabled() || button.text() != "Increment") {
         return false;
     }
     app.activateButton();
     if (model.count.value() != 0 || label.text() != "Count: 0" || button.text() != "Increment" ||
-        !finish(page) || model.count.value() != 1 || label.text() != "Count: 1" ||
+        !finish(page) || !button.enabled() || model.count.value() != 1 || label.text() != "Count: 1" ||
         button.text() != "Increment") {
         return false;
     }
@@ -41,14 +41,17 @@ static bool verify(sunfleck::App& app, sunfleck::FleckPage<MainModel>& page, Mai
         label.text() != "Count: 2" || button.text() != "Custom label") {
         return false;
     }
-    model.count = 10;
-    if (button.enabled()) {
+    model.count = 9;
+    if (!button.enabled() || label.text() != "Count: 9") {
+        return false;
+    }
+    app.activateButton();
+    if (!finish(page) || model.count.value() != 10 || label.text() != "Count: 10" || button.enabled()) {
         return false;
     }
     model.count = 9;
-    return button.enabled();
+    return button.enabled() && label.text() == "Count: 9";
 }
-
 
 static int run(bool headless)
 {

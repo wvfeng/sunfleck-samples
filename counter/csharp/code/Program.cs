@@ -33,6 +33,10 @@ using (var app = new App(headless ? Renderer.Software : Renderer.Auto, headless,
     if (headless)
     {
         app.Poll();
+        if (label.Text != $"Count: {initialCount}")
+        {
+            return 1;
+        }
         app.ActivateButton();
         app.Poll();
     }
@@ -40,7 +44,7 @@ using (var app = new App(headless ? Renderer.Software : Renderer.Auto, headless,
     {
         app.Run();
     }
-    if ((headless || smoke) && label.Text != $"Count: {initialCount + 1}")
+    if ((headless || smoke) && (count != initialCount + 1 || label.Text != $"Count: {count}"))
     {
         return 1;
     }

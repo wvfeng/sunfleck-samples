@@ -23,6 +23,8 @@ public:
     void submitSearch(sunfleck::Node editor);
     sunfleck::RelayCommand toggle;
     void selectMenu(sunfleck::Node menu);
+    void closeOverlays(sunfleck::Node);
+    sunfleck_dock_demo& dockDemo() { return dock_demo_; }
 
 private:
     sunfleck::App& app_;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Window xmlns="urn:sunfleck:v1" Model="ShowcaseController" Title="Sunfleck Showcase" Width="1000" Height="760">
-  <NavigationView Id="pages">
+  <NavigationView Id="pages" Command="{Binding CloseOverlaysCommand}">
     <TabItem Text="Theme">
       <ScrollView>
         <TextBlock Text="Sunfleck 组件展厅 · 主题和命令"/>
@@ -55,7 +55,10 @@
           </StackPanel></Border>
           <Border Padding="8" Background="#14788898"><StackPanel>
             <Label Text="Grid / ProgressBar"/>
-            <Grid><ProgressBar Value="65"/><TextBlock Text="65%"/></Grid>
+            <Grid ColumnDefinitions="*,52">
+              <ProgressBar Value="65"/>
+              <Label Grid.Column="1" Text="65%"/>
+            </Grid>
           </StackPanel></Border>
         </StackPanel>
       </ScrollView>
@@ -65,10 +68,11 @@
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="ToolBar / InfoBar - Click an action"/>
           <ToolBar>
-            <Button Id="icon_button" Command="{Binding ShowNoticeCommand}" Text="Button"/>
+            <Button Id="icon_button" Icon="Info" Command="{Binding ShowNoticeCommand}" Text="Button"/>
             <ToggleButton Text="ToggleButton" IsChecked="null"/>
             <Hyperlink Id="link" Command="{Binding ShowNoticeCommand}" Text="Hyperlink: show message"/>
           </ToolBar>
+          <TextBox Id="search" PlaceholderText="Search - press Enter to update the InfoBar" IsClearButtonEnabled="true" Command="{Binding SubmitSearchCommand}"/>
           <InfoBar Id="notice" Text="Try the toolbar or submit a search."/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
@@ -124,12 +128,13 @@
           <PasswordBox Text="Secret"/>
           <Label Text="TextBox (multiline)"/>
           <TextBox AcceptsReturn="true" Text="First line&#10;第二行"/>
-          <Label Text="Search - Submit to update the InfoBar"/>
-          <TextBox Id="search" PlaceholderText="Search" IsClearButtonEnabled="true" Command="{Binding SubmitSearchCommand}"/>
         </StackPanel></Border>
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="Image / Icon"/>
-          <Flex><Image Id="sample_image" Width="80" Weight="0"/><Image Id="sample_icon"/></Flex>
+          <Flex>
+            <Image Id="sample_image" Stretch="Uniform" Width="48" Height="48" Weight="0"/>
+            <Icon Id="sample_icon" Source="Settings" AccessibleName="Settings" Width="48" Height="48" Weight="0"/>
+          </Flex>
         </StackPanel></Border>
       </ScrollView>
     </TabItem>
@@ -154,7 +159,7 @@
         <Border Padding="8" Background="#14788898"><StackPanel>
           <Label Text="DataGrid / Border / TextBox"/>
           <TextBlock Text="DataGrid: scroll and click a value to edit"/>
-          <DataGrid Id="table">
+          <DataGrid Id="table" Height="260">
             <Grid ColumnDefinitions="90,*"><Border Width="90" Weight="0" Padding="4" Background="#332688B0"><TextBlock Text="Row 01"/></Border><TextBox Grid.Column="1" Id="cell" Text="Editable value 1"/></Grid>
             <Grid ColumnDefinitions="90,*"><Border Width="90" Weight="0" Padding="4" Background="#332688B0"><TextBlock Text="Row 02"/></Border><TextBox Grid.Column="1" Text="Editable value 2"/></Grid>
             <Grid ColumnDefinitions="90,*"><Border Width="90" Weight="0" Padding="4" Background="#332688B0"><TextBlock Text="Row 03"/></Border><TextBox Grid.Column="1" Text="Editable value 3"/></Grid>

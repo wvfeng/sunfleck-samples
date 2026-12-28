@@ -54,11 +54,12 @@ static int run(bool headless, const std::filesystem::path& state_file = {})
         app.setRoot(stack);
 
         button.setAction(increment, &state);
-#ifdef _WIN32
-#endif
         app.openWindow();
         if (headless) {
             app.poll(0);
+            if (label.text() != "Count: " + std::to_string(initial_count)) {
+                return 1;
+            }
             app.activateButton();
             app.poll(0);
         } else {
@@ -66,6 +67,9 @@ static int run(bool headless, const std::filesystem::path& state_file = {})
         }
         if (state.failure) {
             std::rethrow_exception(state.failure);
+        }
+        if (headless && (state.value != initial_count + 1 || label.text() != "Count: " + std::to_string(state.value))) {
+            return 1;
         }
         if (!state_file.empty()) {
             auto pending = state_file;
@@ -82,7 +86,7 @@ static int run(bool headless, const std::filesystem::path& state_file = {})
             std::filesystem::rename(pending, state_file);
 #endif
         }
-        return headless && label.text() != "Count: " + std::to_string(initial_count + 1) ? 1 : 0;
+        return 0;
     } catch (const std::exception& error) {
         std::fprintf(stderr, "%s\n", error.what());
         return 1;

@@ -10,6 +10,17 @@ typedef struct sunfleck_dock_demo {
     ui_result status;
 } sunfleck_dock_demo;
 
+static inline ui_result sunfleck_dock_demo_show_tool(ui_dock_item* item)
+{
+    /* Showing a hidden tool can restore its previous auto-hidden state. */
+    ui_result status = ui_dock_show(item);
+    if (status != UI_OK) { return status; }
+    ui_dock_state state;
+    status = ui_dock_get_state(item, &state);
+    if (status != UI_OK) { return status; }
+    return state == UI_DOCK_AUTO_HIDDEN ? ui_dock_pin(item) : UI_OK;
+}
+
 static inline void sunfleck_dock_demo_action(ui_node* node, void* context)
 {
     sunfleck_dock_demo* demo = (sunfleck_dock_demo*)context;
@@ -25,12 +36,15 @@ static inline void sunfleck_dock_demo_action(ui_node* node, void* context)
         const ui_rect bounds = {160, 140, 480, 320}; demo->status = ui_dock_float(editor, &bounds, 0);
     } else if (node == demo->buttons[2]) { demo->status = ui_dock_auto_hide(explorer, UI_DOCK_LEFT); }
     else if (node == demo->buttons[3]) {
-        ui_dock_state state;
-        demo->status = ui_dock_get_state(explorer, &state);
-        if (demo->status == UI_OK) { demo->status = state == UI_DOCK_AUTO_HIDDEN ? ui_dock_pin(explorer) : ui_dock_show(explorer); }
-        if (demo->status == UI_OK) { demo->status = ui_dock_show(output); }
+        demo->status = sunfleck_dock_demo_show_tool(explorer);
+        if (demo->status == UI_OK) { demo->status = sunfleck_dock_demo_show_tool(output); }
     } else if (node == demo->buttons[4]) {
-        demo->saved_size = sizeof(demo->saved); demo->status = ui_dock_save(demo->dock, demo->saved, &demo->saved_size);
+        uint32_t size = sizeof(demo->saved);
+        demo->status = ui_dock_save(demo->dock, demo->saved, &size);
+        if (demo->status == UI_OK) {
+            demo->saved_size = size;
+            demo->status = ui_node_set_enabled(demo->buttons[5], 1);
+        }
     } else if (node == demo->buttons[5] && demo->saved_size) { demo->status = ui_dock_restore(demo->dock, demo->saved, demo->saved_size - 1, NULL); }
 }
 static inline ui_result sunfleck_dock_demo_connect(ui_node* host, ui_node* const* buttons, sunfleck_dock_demo* demo)
@@ -42,8 +56,10 @@ static inline ui_result sunfleck_dock_demo_connect(ui_node* host, ui_node* const
         status = ui_node_set_action(buttons[i], sunfleck_dock_demo_action, demo);
         if (status != UI_OK) { return status; }
     }
-    return UI_OK;
+    demo->saved_size = 0;
+    return ui_node_set_enabled(demo->buttons[5], 0);
 }
+
 static inline ui_result sunfleck_dock_demo_build(ui_app* app, ui_node* pages, ui_node** host, ui_node** buttons)
 {
     ui_node *page = NULL, *toolbar = NULL;

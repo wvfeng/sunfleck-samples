@@ -38,17 +38,21 @@ static ui_result build_page(ui_app* app, ui_node** label, ui_node** button)
     return ui_app_set_root(app, stack);
 }
 
-static int verify(ui_app* app, const counter* state, unsigned initial)
+static int has_count(const counter* state, unsigned expected)
 {
     char text[32];
-    char expected[32];
-    snprintf(expected, sizeof(expected), "Count: %u", initial + 1);
+    char caption[32];
+    snprintf(caption, sizeof(caption), "Count: %u", expected);
     uint32_t size = sizeof(text);
-    return ui_app_poll(app, 0) == UI_OK &&
+    return state->value == expected &&
+        ui_node_get_text(state->label, text, &size) == UI_OK && strcmp(text, caption) == 0;
+}
+
+static int verify(ui_app* app, const counter* state, unsigned initial)
+{
+    return ui_app_poll(app, 0) == UI_OK && has_count(state, initial) &&
         ui_app_activate_button(app) == UI_OK && state->status == UI_OK &&
-        ui_app_poll(app, 0) == UI_OK &&
-        ui_node_get_text(state->label, text, &size) == UI_OK &&
-        strcmp(text, expected) == 0;
+        ui_app_poll(app, 0) == UI_OK && has_count(state, initial + 1);
 }
 
 #ifdef _WIN32
@@ -97,8 +101,6 @@ static int run(int headless)
     ui_node* button = NULL;
     int result = 1;
     if (build_page(app, &state.label, &button) == UI_OK &&
-#ifdef _WIN32
-#endif
         ui_node_set_text(state.label, initial_text) == UI_OK &&
         ui_node_set_action(button, increment, &state) == UI_OK &&
         ui_app_open_window(app) == UI_OK) {

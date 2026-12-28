@@ -3,7 +3,7 @@ project(showcase_cpp_fleck LANGUAGES C CXX)
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
   include(CTest)
-  find_package(Sunfleck 1.3.1 CONFIG REQUIRED)
+  find_package(Sunfleck 1.3.2 CONFIG REQUIRED)
 endif()
 set(page "${CMAKE_CURRENT_SOURCE_DIR}/showcase.fleck")
 set(generated "${CMAKE_CURRENT_BINARY_DIR}/showcase_page.c")

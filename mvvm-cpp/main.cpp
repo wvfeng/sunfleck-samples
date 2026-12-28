@@ -30,11 +30,38 @@ int main(int argc, char** argv)
     if (!test) { page->run(); return 0; }
     app.poll(0);
     auto grid = app.findFleckNode("grid");
-    if (grid.selectedItems().size() != 1) { return 1; }
-    grid.setSelectedItems({desktop.Rows.item(1).first});
+    auto title = app.findFleckNode("title");
+    title.focus();
+    if (ui_host_focus(app.nativeHandle(), 1) != UI_OK) { return 1; }
+    app.poll(0);
+    ui_host_text_state edit{sizeof(ui_host_text_state), 1};
+    if (ui_host_text_read(app.nativeHandle(), &edit) != UI_OK || !edit.active ||
+        ui_host_text_update(app.nativeHandle(), edit.session, edit.revision, "Name", 4, 4, 4, 0) != UI_OK ||
+        desktop.Title.value() != "Name") { return 2; }
+
+    auto cell = [&](uint32_t row, uint32_t column) {
+        return grid.child(UI_VISUAL_TREE, row).child(UI_VISUAL_TREE, 0).child(UI_VISUAL_TREE, column);
+    };
+    auto clickCell = [&](uint32_t row, uint32_t column) {
+        const auto point = cell(row, column).toWindow({18, 18});
+        const int x = static_cast<int>(point.x), y = static_cast<int>(point.y);
+        if (ui_host_pointer(app.nativeHandle(), UI_POINTER_DOWN, x, y) != UI_OK ||
+            ui_host_pointer(app.nativeHandle(), UI_POINTER_UP, x, y) != UI_OK) { return false; }
+        app.poll(0);
+        return true;
+    };
+    const auto selected = grid.selectedItems();
+    if (selected.size() != 1 || selected[0] != desktop.Rows.item(0).first) { return 3; }
+    if (!clickCell(1, 2) || desktop.Rows[1].Status.value() != "Running" || cell(1, 1).text() != "Running" ||
+        desktop.Rows[0].Status.value() != "Stopped" || grid.selectedItems() != selected) { return 4; }
+    if (!clickCell(1, 0) || desktop.Chosen.size() != 2 || !clickCell(1, 0)) { return 5; }
     desktop.Title = "Process";
     desktop.Rows.move(1,0);
     app.poll(0);
-    return desktop.Chosen.size() == 1 && &desktop.Chosen[0] == &desktop.Rows[0] &&
-           app.findFleckNode("title").text() == "Process" ? 0 : 2;
+    if (!clickCell(0, 2) || desktop.Rows[0].Status.value() != "Stopped" || cell(0, 1).text() != "Stopped" ||
+        desktop.Rows[1].Status.value() != "Stopped" || grid.selectedItems() != selected ||
+        desktop.Chosen.size() != 1 || &desktop.Chosen[0] != &desktop.Rows[1]) { return 6; }
+    grid.setSelectedItems({});
+    app.poll(0);
+    return desktop.Chosen.size() == 0 && title.text() == "Process" ? 0 : 7;
 }

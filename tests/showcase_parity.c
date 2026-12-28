@@ -1,5 +1,5 @@
 #include "showcase.h"
-#include <string.h>
+#include "showcase_parity.h"
 
 static int compare_pages(ui_app* code, ui_app* fleck, const showcase_nodes* code_nodes,
                          const showcase_nodes* fleck_nodes)
@@ -12,11 +12,7 @@ static int compare_pages(ui_app* code, ui_app* fleck, const showcase_nodes* code
             ui_app_poll(code, 0) != UI_OK || ui_app_poll(fleck, 0) != UI_OK) {
             return 1;
         }
-        uint32_t width = 0, height = 0, other_width = 0, other_height = 0;
-        const uint8_t* pixels = ui_app_pixels(code, &width, &height);
-        const uint8_t* other = ui_app_pixels(fleck, &other_width, &other_height);
-        if (!pixels || !other || width != other_width || height != other_height ||
-            memcmp(pixels, other, (size_t)width * height * 4) != 0) {
+        if (!showcase_page_matches(code, fleck, page)) {
             return 1;
         }
     }
@@ -35,7 +31,9 @@ int main(void)
         showcase_fleck_handles(fleck, &fleck_nodes) == UI_OK &&
         showcase_connect(&code_demo, code, &code_nodes) == UI_OK &&
         showcase_connect(&fleck_demo, fleck, &fleck_nodes) == UI_OK &&
-        ui_app_open_window(code) == UI_OK && ui_app_open_window(fleck) == UI_OK) {
+        ui_app_open_window(code) == UI_OK && ui_app_open_window(fleck) == UI_OK &&
+        /* Capture both spinners at the same phase, even across a 100 ms tick. */
+        ui_app_set_reduced_motion(code, 1) == UI_OK && ui_app_set_reduced_motion(fleck, 1) == UI_OK) {
         result = 0;
         for (unsigned id = 0; id < UI_BUILTIN_THEME_COUNT && !result; ++id) {
             for (unsigned dark = 0; dark <= 1 && !result; ++dark) {

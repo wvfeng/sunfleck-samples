@@ -1,12 +1,12 @@
 <Window xmlns="urn:sunfleck:v1" xmlns:vm="cpp-namespace:Inventory" Model="vm:Desktop"
         Title="Inventory" Width="580" Height="360">
   <Grid RowDefinitions="Auto,*">
-    <TextBox Id="title" Text="{Binding Title, Mode=TwoWay}"/>
+    <TextBox Id="title" PlaceholderText="First column heading" Text="{Binding Title, Mode=TwoWay}"/>
     <DataGrid Id="grid" Grid.Row="1" ItemsSource="{Binding Rows}" ItemModel="vm:Row"
               SelectedItems="{Binding Chosen}" SelectionMode="Multiple">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="{Binding Title}" Binding="{Binding Name}"/>
-        <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+        <DataGridTextColumn Header="{Binding Title}" Width="*" Binding="{Binding Name, Mode=OneWay}"/>
+        <DataGridTextColumn Header="Status" Width="*" Binding="{Binding Status, Mode=OneWay}"/>
         <DataGridTemplateColumn Header="Action">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>

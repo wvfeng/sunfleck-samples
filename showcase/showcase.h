@@ -51,7 +51,7 @@ typedef struct showcase_nodes {
 
 typedef struct showcase_state {
     ui_app* app;
-    ui_node *pages, *theme, *dark, *compact, *progress, *notice, *popup, *dialog, *label;
+    ui_node *pages, *theme, *dark, *compact, *progress, *notice, *popup, *dialog, *context_menu, *label;
     ui_text_source* source;
     sunfleck_dock_demo dock_demo;
     unsigned count;
@@ -59,7 +59,6 @@ typedef struct showcase_state {
 } showcase_state;
 
 ui_result showcase_connect(showcase_state* demo, ui_app* app, const showcase_nodes* nodes);
-ui_result showcase_test(showcase_state* demo);
 
 ui_result build_showcase(ui_app* app, showcase_nodes* nodes);
 ui_result load_showcase(ui_app* app, ui_fleck_diagnostic* diagnostic);

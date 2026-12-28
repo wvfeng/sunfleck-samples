@@ -31,19 +31,12 @@ internal sealed partial class ShowcaseController(App app, Func<string, Node> fin
                 dock.Find("dock_explorer").AutoHide();
                 break;
             case "show":
-                var explorer = dock.Find("dock_explorer");
-                if (explorer.State == DockState.AutoHidden)
-                {
-                    explorer.Pin();
-                }
-                else
-                {
-                    explorer.Show();
-                }
-                dock.Find("dock_output").Show();
+                ShowTool(dock.Find("dock_explorer"));
+                ShowTool(dock.Find("dock_output"));
                 break;
             case "save":
                 savedDockLayout = dock.Save();
+                find("dock_restore").IsEnabled = true;
                 break;
             case "restore":
                 if (savedDockLayout is not null)
@@ -54,11 +47,37 @@ internal sealed partial class ShowcaseController(App app, Func<string, Node> fin
         }
     }
 
-    [RelayCommand]
-    private void SubmitSearch() => find("notice").Text = find("search").Text;
+    private static void ShowTool(DockItem item)
+    {
+        // Showing a hidden tool can restore its previous auto-hidden state.
+        item.Show();
+        if (item.State == DockState.AutoHidden)
+        {
+            item.Pin();
+        }
+    }
 
     [RelayCommand]
-    private void SelectMenu() => find(find("menu").Value == 0 ? "dialog" : "popup").Value = 1;
+    private void SubmitSearch()
+    {
+        var text = find("search").Text;
+        find("notice").Text = text.Length == 0 ? "Type a search term and press Enter." : text;
+    }
+
+    [RelayCommand]
+    private void SelectMenu()
+    {
+        CloseOverlays();
+        find(find("menu").Value == 0 ? "dialog" : "popup").Value = 1;
+    }
+
+    [RelayCommand]
+    private void CloseOverlays()
+    {
+        find("popup").Value = 0;
+        find("context").Value = 0;
+        find("dialog").Value = 0;
+    }
 
     [RelayCommand]
     private void ApplyTheme()
@@ -71,7 +90,12 @@ internal sealed partial class ShowcaseController(App app, Func<string, Node> fin
     internal void Toggle(string id)
     {
         var node = find(id);
-        node.Value = node.Value == 0 ? 1u : 0u;
+        bool open = node.Value == 0;
+        CloseOverlays();
+        if (open)
+        {
+            node.Value = 1;
+        }
     }
 
     [RelayCommand]
@@ -79,19 +103,18 @@ internal sealed partial class ShowcaseController(App app, Func<string, Node> fin
 
     private void InitializeResources()
     {
+        find("dock_restore").IsEnabled = false;
         find("theme").Value = (uint)BuiltinTheme.SunfleckLite;
         find("items").SetItems("One", "Two", "Three");
         byte[] rgb = [36, 107, 206, 255, 211, 105, 28, 125, 81, 36, 107, 206];
-        foreach (var id in new[] { "sample_image", "sample_icon" })
-        {
-            find(id).SetImage(rgb, 2, 2);
-        }
+        find("sample_image").SetImage(rgb, 2, 2);
     }
 
     public static int Run(string[] args, Func<App, Func<string, Node>> layout,
         Func<App, ShowcaseController, PropertyModel> bind)
     {
-        bool snapshot = args.Length == 2 && args[0] == "--snapshot";
+        bool includeScroll = args.Length == 3 && args[2] == "--include-scroll";
+        bool snapshot = (args.Length == 2 || includeScroll) && args[0] == "--snapshot";
         bool test = args.Length == 1 && args[0] == "--test";
         if (args.Length != 0 && !test && !snapshot)
         {
@@ -113,7 +136,7 @@ internal sealed partial class ShowcaseController(App app, Func<string, Node> fin
                     }
                     if (snapshot)
                     {
-                        model.Snapshot(args[1]);
+                        model.Snapshot(args[1], includeScroll);
                         return 0;
                     }
                     app.Run();

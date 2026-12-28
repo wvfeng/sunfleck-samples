@@ -2,7 +2,7 @@
 #include "showcase_model.hpp"
 #include "showcase_bindings.hpp"
 
-#include <cstring>
+#include "showcase_parity.h"
 
 int main()
 {
@@ -21,6 +21,8 @@ int main()
 
     code.openWindow();
     fleck.openWindow();
+    check(ui_app_set_reduced_motion(code.nativeHandle(), 1));
+    check(ui_app_set_reduced_motion(fleck.nativeHandle(), 1));
     const auto fleckPages = fleck.findFleckNode("pages");
     for (uint32_t index = 0; index < 6; ++index) {
         check(ui_node_set_value(codeNodes.handles[SHOWCASE_PAGES], index));
@@ -28,11 +30,7 @@ int main()
         code.poll(0);
         page->poll(0);
 
-        uint32_t width = 0, height = 0, otherWidth = 0, otherHeight = 0;
-        const auto* pixels = ui_app_pixels(code.nativeHandle(), &width, &height);
-        const auto* other = ui_app_pixels(fleck.nativeHandle(), &otherWidth, &otherHeight);
-        if (!pixels || !other || width != otherWidth || height != otherHeight ||
-            std::memcmp(pixels, other, static_cast<size_t>(width) * height * 4) != 0) {
+        if (!showcase_page_matches(code.nativeHandle(), fleck.nativeHandle(), index)) {
             return 1;
         }
     }

@@ -2,8 +2,10 @@ using Sunfleck;
 
 internal sealed partial class ShowcaseController
 {
-    public void Snapshot(string path)
+    public void Snapshot(string path, bool includeScroll)
     {
+        // Render the Spinner at the same phase in both processes.
+        app.SetReducedMotion(true);
         using (var stream = File.Create(path))
         {
             for (uint page = 0; page < 6; page++)
@@ -11,6 +13,71 @@ internal sealed partial class ShowcaseController
                 find("pages").Value = page;
                 app.Poll();
                 stream.Write(app.ReadPixels().Rgba);
+            }
+            if (includeScroll)
+            {
+                // The progress label, icon and editable grid are below the initial viewport.
+                var surface = new HostedSurface(app);
+                for (uint page = 1; page <= 3; page++)
+                {
+                    find("pages").Value = page;
+                    app.Poll();
+                    surface.Scroll(200, 80, 4096);
+                    app.Poll();
+                    stream.Write(app.ReadPixels().Rgba);
+                }
+            }
+        }
+    }
+
+    private void VerifyDock()
+    {
+        var restore = find("dock_restore");
+        if (restore.IsEnabled)
+        {
+            throw new InvalidOperationException("Restore must be disabled before saving a layout.");
+        }
+        var dock = app.CreateDock(find("dock"));
+        var explorer = dock.Find("dock_explorer");
+        var output = dock.Find("dock_output");
+        DockAction("hide");
+        output.AutoHide(DockEdge.Bottom);
+        DockAction("save");
+        if (!restore.IsEnabled)
+        {
+            throw new InvalidOperationException("Saving a layout must enable Restore.");
+        }
+        output.Hide();
+        DockAction("show");
+        if (explorer.State != DockState.Docked || output.State != DockState.Docked)
+        {
+            throw new InvalidOperationException("Show tools must pin both Explorer and Output.");
+        }
+        DockAction("restore");
+        if (explorer.State != DockState.AutoHidden || output.State != DockState.AutoHidden)
+        {
+            throw new InvalidOperationException("Restore must recover both auto-hidden tools.");
+        }
+        DockAction("reset");
+    }
+
+    private void VerifyInputs(HostedSurface surface)
+    {
+        if (new Sunfleck.Elements.Icon(find("sample_icon")).Source != "Settings")
+        {
+            throw new InvalidOperationException("Expected a built-in Settings icon.");
+        }
+        var editor = find("search");
+        surface.Focus(true);
+        editor.Focus();
+        foreach (var query in new[] { "Sunfleck", "" })
+        {
+            editor.Text = query;
+            surface.Key(HostedKey.Activate);
+            string expected = query.Length == 0 ? "Type a search term and press Enter." : query;
+            if (find("notice").Text != expected)
+            {
+                throw new InvalidOperationException("Submitting a search must update the InfoBar.");
             }
         }
     }
@@ -50,12 +117,31 @@ internal sealed partial class ShowcaseController
             return false;
         }
 
-        for (uint page = 0; page < 5; page++)
+        var surface = new HostedSurface(app);
+        var pages = find("pages");
+        for (uint page = 1; page < 5; page++)
         {
-            find("pages").Value = page;
+            pages.Value = page;
             app.Poll();
+            if (page == 2)
+            {
+                VerifyInputs(surface);
+            }
         }
         app.ActivateButton();
-        return find("popup").Value == 1;
+        app.Poll();
+        if (find("popup").Value != 1)
+        {
+            return false;
+        }
+        pages.GetChild(TreeKind.Logical, 5).Focus();
+        surface.Key(HostedKey.Activate);
+        app.Poll();
+        if (pages.Value != 5 || find("popup").Value != 0)
+        {
+            return false;
+        }
+        VerifyDock();
+        return true;
     }
 }

@@ -31,36 +31,58 @@ internal static partial class Program
         var view = model.View;
         var database = model.Editor;
         var api = model.Rows[1];
+        var host = new HostedSurface(app);
+        host.Focus(true);
+        void Click(Node target)
+        {
+            var point = target.ToWindow(new Point(18, 18));
+            host.Pointer(PointerAction.Down, (int)point.X, (int)point.Y);
+            host.Pointer(PointerAction.Up, (int)point.X, (int)point.Y);
+            app.Poll();
+        }
+
         app.Poll();
+        var list = app.FindFleckNode("list");
+        var run = app.FindFleckNode("run");
+        var refresh = app.FindFleckNode("refresh");
         var grid = app.FindFleckNode("grid");
         var id = grid.SelectedItems().Single();
+        Check(!run.IsEnabled && list.SelectedItems().Length == 0, "Null parameter");
+        // Exercise the visible names in the default window, including both second rows.
+        Click(list.GetChild(TreeKind.Visual, 1));
+        Check(model.Selected == api && run.IsEnabled && model.Editor == database, "Select service by name");
+        Click(run);
+        Check(model.Editor == api, "Edit selected service");
+        Click(grid.GetChild(TreeKind.Visual, 1));
+        Check(model.Selected == api && model.Chosen.Count == 2 && model.Chosen.Contains(api), "Independent multi-selection");
+        list.SetSelectedItems();
+        Check(!run.IsEnabled && model.Selected is null && model.Chosen.Count == 2, "Clear only the upper selection");
         grid.SetSelectedItems();
         Check(model.Chosen.Count == 0, "Clear selection");
         grid.SetSelectedItems(id);
         model.Rows.Move(0, 1);
         app.Poll();
         Check(model.Chosen.Single() == database && grid.SelectedItems().Single() == id, "Move retained identity");
-        model.Editor = api;
         database.Name = "SQL";
         var name = app.FindFleckNode("name");
         Check(name.Text == "API", "Replace intermediate object");
         api.Name = "Gateway";
         Check(name.Text == "Gateway", "Nested notification");
         name.Focus();
-        var host = new HostedSurface(app);
-        host.Resize(540, 380);
-        host.Focus(true);
         app.Poll();
         var state = host.ReadText() ?? throw new InvalidOperationException("No focused editor");
         Check(host.UpdateText(state.Session, state.Revision, "Web", 3, 3) == Result.Ok, "Hosted edit");
         Check(api.Name == "Web" && app.FindFleckNode("preview").Text == "Web", "Two-way generated property");
-        var list = app.FindFleckNode("list");
-        var run = app.FindFleckNode("run");
+        app.Poll();
+        foreach (var table in new[] { list, grid })
+        {
+            var cells = table.GetChild(TreeKind.Visual, 0).GetChild(TreeKind.Visual, 0);
+            Check(cells.GetChild(TreeKind.Visual, 0).Text == api.Name, "Edited name visible in both tables");
+        }
         api.Name = "";
         Check(name.GetValidation(PropertyTarget.Text).Message == "Name required", "Nested validation");
         api.Name = "Web";
         Check(name.GetValidation(PropertyTarget.Text).Status == Result.Ok, "Clear validation");
-        Check(!run.IsEnabled && list.SelectedItems().Length == 0, "Null parameter");
         model.Selected = database;
         app.Poll();
         var singleId = list.SelectedItems().Single();
@@ -81,26 +103,24 @@ internal static partial class Program
         Check(!run.IsEnabled, "Dependent command");
         model.Editable = true;
         app.Poll();
-        app.ActivateButton();
+        Click(run);
         Check(model.Editor == database, "Command execution");
         list.SetSelectedItems();
         Check(!run.IsEnabled && model.Selected is null, "Single selection clear");
         list.SetSelectedItems(singleId);
         Check(run.IsEnabled && model.Selected == database, "Single selection writeback");
 
-        model.Action = model.RefreshCommand;
-        model.Editable = false;
-        app.Poll();
-        app.ActivateButton();
-        Check(!run.IsEnabled && probe.Runs == 1, "Async single flight");
+        Click(refresh);
+        Click(refresh);
+        Check(!refresh.IsEnabled && probe.Runs == 1, "Async single flight");
         model.RefreshCommand.Cancel();
-        Pump(app, () => !model.RefreshCommand.IsRunning && run.IsEnabled);
-        app.ActivateButton();
+        Pump(app, () => !model.RefreshCommand.IsRunning && refresh.IsEnabled);
+        Click(refresh);
         probe.Gate.SetResult();
-        Pump(app, () => !model.RefreshCommand.IsRunning && run.IsEnabled);
+        Pump(app, () => !model.RefreshCommand.IsRunning && refresh.IsEnabled);
         Check(probe.Runs == 2 && probe.CompletedOn == Environment.CurrentManagedThreadId, "UI continuation");
         probe.Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        app.ActivateButton();
+        Click(refresh);
         probe.Gate.SetException(new InvalidOperationException("Expected task failure"));
         try
         {

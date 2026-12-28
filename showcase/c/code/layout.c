@@ -2,6 +2,13 @@
 
 #include <stdio.h>
 
+static ui_result set_string(ui_node* node, ui_property property, const char* text)
+{
+    ui_binding_value value = {UI_VALUE_STRING};
+    value.string = text;
+    return ui_node_set_property(node, property, &value);
+}
+
 static ui_result set_fixed_width(ui_node* node, double pixels) {
     ui_binding_value value = {UI_VALUE_LENGTH};
     value.integer = UI_LENGTH_PIXELS; value.number = pixels;
@@ -162,9 +169,12 @@ static void build_layout(layout_builder* layout)
     ui_node* overlay_example = section(layout, stack);
     add(layout, overlay_example, UI_LABEL, "Grid / ProgressBar");
     ui_node* overlay = add(layout, overlay_example, UI_GRID, NULL);
+    const ui_grid_track progress_columns[] = {{UI_GRID_STAR, 1}, {UI_GRID_PIXELS, 52}};
+    check_result(layout, ui_grid_set_tracks(overlay, NULL, 0, progress_columns, 2));
     ui_node* progress = add(layout, overlay, UI_PROGRESS_BAR, NULL);
     check_result(layout, ui_node_set_value(progress, 65));
-    add(layout, overlay, UI_TEXT_BLOCK, "65%");
+    ui_node* percent = add(layout, overlay, UI_LABEL, "65%");
+    check_result(layout, ui_node_set_grid_cell(percent, 0, 1, 1, 1));
 }
 
 static void build_inputs(layout_builder* layout)
@@ -175,18 +185,22 @@ static void build_inputs(layout_builder* layout)
     add(layout, toolbar_example, UI_LABEL, "ToolBar / InfoBar - Click an action");
     ui_node* toolbar = add(layout, toolbar_example, UI_TOOL_BAR, NULL);
     handles[SHOWCASE_ICON_BUTTON] = add(layout, toolbar, UI_BUTTON, "Button");
+    check_result(layout, set_string(handles[SHOWCASE_ICON_BUTTON], UI_PROPERTY_ICON, "Info"));
     ui_node* toggle = add(layout, toolbar, UI_TOGGLE_BUTTON, "ToggleButton");
     check_result(layout, ui_node_set_value(toggle, 2));
     handles[SHOWCASE_LINK] = add(layout, toolbar, UI_HYPERLINK, "Hyperlink: show message");
+    handles[SHOWCASE_SEARCH] = add(layout, toolbar_example, UI_TEXT_BOX, NULL);
+    if (handles[SHOWCASE_SEARCH]) {
+        check_result(layout, ui_node_set_placeholder_text(handles[SHOWCASE_SEARCH], "Search - press Enter to update the InfoBar"));
+        check_result(layout, ui_node_set_is_clear_button_enabled(handles[SHOWCASE_SEARCH], 1));
+    }
     handles[SHOWCASE_NOTICE] = add(layout, toolbar_example, UI_INFO_BAR, "Try the toolbar or submit a search.");
     ui_node* choice_example = section(layout, content);
     add(layout, choice_example, UI_LABEL, "CheckBox / Switch / RadioButton");
     ui_node* defaults = add(layout, choice_example, UI_FLEX, NULL);
     add(layout, defaults, UI_CHECK_BOX, "CheckBox");
     ui_node* custom = add(layout, defaults, UI_CHECK_BOX, "Custom icon");
-    ui_binding_value icon = {UI_VALUE_STRING};
-    icon.string = "Pin";
-    check_result(layout, ui_node_set_property(custom, UI_PROPERTY_ICON, &icon));
+    check_result(layout, set_string(custom, UI_PROPERTY_ICON, "Pin"));
     check_result(layout, ui_node_set_value(custom, 1));
     ui_node* locked = add(layout, defaults, UI_CHECK_BOX, "Disabled");
     check_result(layout, ui_node_set_value(locked, 1));
@@ -266,18 +280,20 @@ static void build_inputs(layout_builder* layout)
         check_result(layout, ui_node_set_accepts_return(notes, 1));
         check_result(layout, ui_node_set_text(notes, "First line\n第二行"));
     }
-    add(layout, text_inputs, UI_LABEL, "Search - Submit to update the InfoBar");
-    handles[SHOWCASE_SEARCH] = add(layout, text_inputs, UI_TEXT_BOX, NULL);
-    if (handles[SHOWCASE_SEARCH]) {
-        check_result(layout, ui_node_set_placeholder_text(handles[SHOWCASE_SEARCH], "Search"));
-        check_result(layout, ui_node_set_is_clear_button_enabled(handles[SHOWCASE_SEARCH], 1));
-    }
+
     ui_node* image_example = section(layout, content);
     add(layout, image_example, UI_LABEL, "Image / Icon");
     ui_node* images = add(layout, image_example, UI_FLEX, NULL);
     handles[SHOWCASE_SAMPLE_IMAGE] = add(layout, images, UI_IMAGE, NULL);
-    check_result(layout, set_fixed_width(handles[SHOWCASE_SAMPLE_IMAGE], 80));
-    handles[SHOWCASE_SAMPLE_ICON] = add(layout, images, UI_ICON, NULL);
+    check_result(layout, set_fixed_width(handles[SHOWCASE_SAMPLE_IMAGE], 48));
+    check_result(layout, ui_node_set_height(handles[SHOWCASE_SAMPLE_IMAGE], 48));
+    check_result(layout, ui_node_set_stretch(handles[SHOWCASE_SAMPLE_IMAGE], UI_STRETCH_UNIFORM));
+    ui_node* icon = add(layout, images, UI_ICON, NULL);
+    handles[SHOWCASE_SAMPLE_ICON] = icon;
+    check_result(layout, set_fixed_width(icon, 48));
+    check_result(layout, ui_node_set_height(icon, 48));
+    check_result(layout, set_string(icon, UI_PROPERTY_SOURCE, "Settings"));
+    check_result(layout, set_string(icon, UI_PROPERTY_ACCESSIBLE_NAME, "Settings"));
 }
 
 static void build_data(layout_builder* layout)
@@ -319,6 +335,7 @@ static void build_data(layout_builder* layout)
     add(layout, table_example, UI_TEXT_BLOCK, "DataGrid: scroll and click a value to edit");
     ui_node* table = add(layout, table_example, UI_DATA_GRID, NULL);
     handles[SHOWCASE_TABLE] = table;
+    check_result(layout, ui_node_set_height(table, 260));
     for (unsigned i = 1; i <= 12; ++i) {
         char title[16], value[24];
         snprintf(title, sizeof(title), "Row %02u", i);

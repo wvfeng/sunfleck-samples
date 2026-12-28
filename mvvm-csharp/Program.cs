@@ -54,20 +54,44 @@ internal static class Program
         var title = app.FindFleckNode("title");
         title.Focus();
         var host = new HostedSurface(app);
-        host.Resize(580, 360);
         host.Focus(true);
+        Node Cell(uint row, uint column) => grid.GetChild(TreeKind.Visual, row)
+            .GetChild(TreeKind.Visual, 0).GetChild(TreeKind.Visual, column);
+
+        void ClickCell(uint row, uint column)
+        {
+            var point = Cell(row, column).ToWindow(new Point(18, 18));
+            host.Pointer(PointerAction.Down, (int)point.X, (int)point.Y);
+            host.Pointer(PointerAction.Up, (int)point.X, (int)point.Y);
+            app.Poll();
+        }
+
         app.Poll();
         var edit = host.ReadText();
-        if (edit is null || host.UpdateText(edit.Session, edit.Revision, "Name", 4, 4) != Result.Ok)
+        if (edit is null || host.UpdateText(edit.Session, edit.Revision, "Name", 4, 4) != Result.Ok || model.Title != "Name")
         {
             return 3;
         }
         var database = model.Rows[0];
-        database.ToggleCommand.Execute(null);
+        var api = model.Rows[1];
+        var selectedId = grid.SelectedItems().Single();
+        ClickCell(1, 2);
+        if (api.Status != "Running" || Cell(1, 1).Text != api.Status ||
+            database.Status != "Stopped" || model.Chosen.Single() != database)
+        {
+            return 4;
+        }
+        ClickCell(1, 0);
+        if (model.Chosen.Count != 2 || !model.Chosen.Contains(api))
+        {
+            return 5;
+        }
+        ClickCell(1, 0);
         model.Rows.Move(1, 0);
         app.Poll();
-        if (model.Title != "Name" || database.Status != "Running" ||
-            grid.SelectedItems().Length != 1 || model.Chosen.Single() != database)
+        ClickCell(0, 2);
+        if (api.Status != "Stopped" || Cell(0, 1).Text != api.Status || database.Status != "Stopped" ||
+            grid.SelectedItems().Single() != selectedId || model.Chosen.Single() != database)
         {
             return 1;
         }

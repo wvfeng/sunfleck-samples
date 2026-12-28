@@ -1,5 +1,6 @@
 #include "showcase_model.hpp"
 #include "showcase_bindings.hpp"
+#include "../../showcase_tests.h"
 
 #include <clocale>
 #include <cstdio>
@@ -47,10 +48,15 @@ static bool verify(sunfleck::App& app, sunfleck::FleckPage<ShowcaseModel>& page,
     for (uint32_t index = 0; index < 5; ++index) {
         pages.setValue(index);
         page.poll(0);
+        if (index == 2 && !showcase_verify_inputs(app.nativeHandle(), app.findFleckNode("search").nativeHandle(),
+                app.findFleckNode("notice").nativeHandle(), app.findFleckNode("sample_icon").nativeHandle())) {
+            return false;
+        }
     }
     app.activateButton();
     page.poll(0);
-    return !page.takeError() && app.findFleckNode("popup").value() == 1;
+    return showcase_verify_navigation(app.nativeHandle(), pages.nativeHandle(), app.findFleckNode("popup").nativeHandle()) &&
+        !page.takeError() && sunfleck_dock_demo_test(&model.dockDemo()) == UI_OK;
 }
 
 static int run(int argc, char** argv)

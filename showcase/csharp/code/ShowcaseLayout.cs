@@ -160,9 +160,10 @@ internal sealed class ShowcaseLayout(App app)
         var overlayExample = Section(stackPanel);
         Add(overlayExample, NodeKind.Label, "Grid / ProgressBar");
         var overlay = Add(overlayExample, NodeKind.Grid);
+        overlay.SetGridTracks([], [new(GridUnit.Star), new(GridUnit.Pixels, 52)]);
         var progressBar = Add(overlay, NodeKind.ProgressBar);
         progressBar.Value = 65;
-        Add(overlay, NodeKind.TextBlock, "65%");
+        Add(overlay, NodeKind.Label, "65%").SetGridCell(0, 1);
     }
 
     private void BuildInputs(Node pages)
@@ -172,9 +173,12 @@ internal sealed class ShowcaseLayout(App app)
         var toolbarExample = Section(scrollView);
         Add(toolbarExample, NodeKind.Label, "ToolBar / InfoBar - Click an action");
         var toolBar = Add(toolbarExample, NodeKind.ToolBar);
-        Add(toolBar, NodeKind.Button, "Button", id: "icon_button");
+        new Sunfleck.Elements.Button(Add(toolBar, NodeKind.Button, "Button", id: "icon_button")).Icon = "Info";
         new Sunfleck.Elements.ToggleButton(Add(toolBar, NodeKind.ToggleButton, "ToggleButton")).IsChecked = null;
         Add(toolBar, NodeKind.Hyperlink, "Hyperlink: show message", id: "link");
+        var search = new Sunfleck.Elements.TextBox(Add(toolbarExample, NodeKind.TextBox, id: "search"));
+        search.PlaceholderText = "Search - press Enter to update the InfoBar";
+        search.IsClearButtonEnabled = true;
         Add(toolbarExample, NodeKind.InfoBar, "Try the toolbar or submit a search.", id: "notice");
         var choiceExample = Section(scrollView);
         Add(choiceExample, NodeKind.Label, "CheckBox / Switch / RadioButton");
@@ -244,16 +248,19 @@ internal sealed class ShowcaseLayout(App app)
         Add(textInputs, NodeKind.PasswordBox, "Secret");
         Add(textInputs, NodeKind.Label, "TextBox (multiline)");
         AddMultilineEditor(textInputs, "First line\n第二行");
-        Add(textInputs, NodeKind.Label, "Search - Submit to update the InfoBar");
-        var search = Add(textInputs, NodeKind.TextBox, id: "search");
-        search.SetProperty(PropertyTarget.PlaceholderText, "Search");
-        search.SetProperty(PropertyTarget.IsClearButtonEnabled, true);
         var imageExample = Section(scrollView);
         Add(imageExample, NodeKind.Label, "Image / Icon");
         var flex2 = Add(imageExample, NodeKind.Flex);
         var sampleImage = Add(flex2, NodeKind.Image, id: "sample_image");
-        sampleImage.Width = 80;
-        Add(flex2, NodeKind.Image, id: "sample_icon");
+        sampleImage.Width = 48;
+        sampleImage.Height = 48;
+        sampleImage.SetStretch(Stretch.Uniform);
+        var icon = Add(flex2, NodeKind.Icon, id: "sample_icon");
+        icon.Width = 48;
+        icon.Height = 48;
+        var settings = new Sunfleck.Elements.Icon(icon);
+        settings.Source = "Settings";
+        settings.AccessibleName = "Settings";
         label.SetAnchor(nodes["editor"]);
     }
 
@@ -292,6 +299,7 @@ internal sealed class ShowcaseLayout(App app)
         Add(tableExample, NodeKind.Label, "DataGrid / Border / TextBox");
         Add(tableExample, NodeKind.TextBlock, "DataGrid: scroll and click a value to edit");
         var table = Add(tableExample, NodeKind.DataGrid, id: "table");
+        table.Height = 260;
         for (int index = 1; index <= 12; index++)
         {
             var row = Add(table, NodeKind.Grid);

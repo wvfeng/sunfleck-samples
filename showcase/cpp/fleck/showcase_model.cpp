@@ -3,10 +3,12 @@
 using sunfleck::detail::check;
 
 ShowcaseModel::ShowcaseModel(sunfleck::App& app)
-    : toggle([&app](const sunfleck::CommandParameter& parameter) {
+    : toggle([this](const sunfleck::CommandParameter& parameter) {
           const auto& id = std::get<std::string>(parameter);
-          auto node = app.findFleckNode(id.c_str());
-          node.setValue(!node.value());
+          auto node = app_.findFleckNode(id.c_str());
+          const bool open = !node.value();
+          closeOverlays(node);
+          if (open) { node.setValue(1); }
       }), app_(app) {}
 
 void ShowcaseModel::initializeResources()
@@ -19,9 +21,7 @@ void ShowcaseModel::initializeResources()
     const char* const items[] = {"One", "Two", "Three"};
     app_.findFleckNode("items").setItems(items, 3);
     const uint8_t rgb[] = {36, 107, 206, 255, 211, 105, 28, 125, 81, 36, 107, 206};
-    for (const auto* id : {"sample_image", "sample_icon"}) {
-        app_.findFleckNode(id).setImage(rgb, 2, 2);
-    }
+    app_.findFleckNode("sample_image").setImage(rgb, 2, 2);
 }
 
 void ShowcaseModel::applyTheme(sunfleck::Node)
@@ -40,10 +40,18 @@ void ShowcaseModel::showNotice(sunfleck::Node)
 void ShowcaseModel::submitSearch(sunfleck::Node editor)
 {
     const auto text = editor.text();
-    app_.findFleckNode("notice").setText(text.c_str());
+    app_.findFleckNode("notice").setText(text.empty() ? "Type a search term and press Enter." : text.c_str());
 }
 
 void ShowcaseModel::selectMenu(sunfleck::Node menu)
 {
+    closeOverlays(menu);
     app_.findFleckNode(menu.value() ? "popup" : "dialog").setValue(1);
+}
+
+void ShowcaseModel::closeOverlays(sunfleck::Node)
+{
+    for (const auto* id : {"popup", "context", "dialog"}) {
+        app_.findFleckNode(id).setValue(0);
+    }
 }

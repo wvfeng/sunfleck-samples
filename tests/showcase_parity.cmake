@@ -1,10 +1,17 @@
+# Keep temporary frames beside the build outputs, away from source files.
+string(RANDOM LENGTH 12 run_id)
+math(EXPR expected_size "9 * 1000 * 760 * 4")
 foreach(variant IN ITEMS code fleck)
-  execute_process(COMMAND "${dotnet}" "${${variant}}" --snapshot "${variant}.rgba"
+  set(snapshot "${${variant}}.${run_id}.rgba")
+  execute_process(COMMAND "${dotnet}" "${${variant}}" --snapshot "${snapshot}" --include-scroll
     COMMAND_ERROR_IS_FATAL ANY)
+  file(SIZE "${snapshot}" actual_size)
+  file(SHA256 "${snapshot}" ${variant}_hash)
+  file(REMOVE "${snapshot}")
+  if(NOT actual_size EQUAL expected_size)
+    message(FATAL_ERROR "Expected nine complete RGBA frames from ${variant}, got ${actual_size} bytes.")
+  endif()
 endforeach()
-file(SHA256 code.rgba code_hash)
-file(SHA256 fleck.rgba fleck_hash)
-file(REMOVE code.rgba fleck.rgba)
 if(NOT code_hash STREQUAL fleck_hash)
-  message(FATAL_ERROR "The six C# showcase pages differ between code and Fleck.")
+  message(FATAL_ERROR "C# showcase snapshots differ between code and Fleck.")
 endif()

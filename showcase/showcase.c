@@ -1,4 +1,5 @@
 #include "showcase.h"
+#include "showcase_tests.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -61,22 +62,39 @@ static void link(ui_node* node, void* context)
 static void search(ui_node* node, void* context)
 {
     showcase_state* demo = context;
-    char text[16385];
-    uint32_t length = sizeof(text);
-    remember(demo, ui_node_get_text(node, text, &length));
+    ui_binding_value text = {0};
+    remember(demo, ui_node_get_property(node, UI_PROPERTY_TEXT, &text));
     if (demo->status == UI_OK) {
-        remember(demo, ui_node_set_text(demo->notice, text));
+        remember(demo, ui_node_set_text(demo->notice,
+            text.string[0] ? text.string : "Type a search term and press Enter."));
     }
 }
 
-static void toggle(ui_node* node, void* context)
+static void close_overlays(ui_node* node, void* context)
 {
     (void)node;
-    ui_node* popup = context;
-    uint32_t value = 0;
-    if (ui_node_get_value(popup, &value) == UI_OK) {
-        ui_node_set_value(popup, !value);
+    showcase_state* demo = context;
+    remember(demo, ui_node_set_value(demo->popup, 0));
+    remember(demo, ui_node_set_value(demo->context_menu, 0));
+    remember(demo, ui_node_set_value(demo->dialog, 0));
+}
+
+static void toggle_popup(ui_node* node, void* context)
+{
+    showcase_state* demo = context;
+    uint32_t visible = 0;
+    remember(demo, ui_node_get_value(demo->popup, &visible));
+    close_overlays(node, demo);
+    if (!visible) {
+        remember(demo, ui_node_set_value(demo->popup, 1));
     }
+}
+
+static void show_dialog(ui_node* node, void* context)
+{
+    showcase_state* demo = context;
+    close_overlays(node, demo);
+    remember(demo, ui_node_set_value(demo->dialog, 1));
 }
 
 static void menu(ui_node* node, void* context)
@@ -84,6 +102,7 @@ static void menu(ui_node* node, void* context)
     showcase_state* demo = context;
     uint32_t choice = 0;
     remember(demo, ui_node_get_value(node, &choice));
+    close_overlays(node, demo);
     remember(demo, ui_node_set_value(choice ? demo->popup : demo->dialog, 1));
 }
 
@@ -109,12 +128,11 @@ ui_result showcase_connect(showcase_state* demo, ui_app* app, const showcase_nod
     demo->popup = nodes->handles[SHOWCASE_POPUP];
     demo->dialog = nodes->handles[SHOWCASE_DIALOG];
     demo->label = nodes->handles[SHOWCASE_COUNT];
-    ui_node* context = nodes->handles[SHOWCASE_CONTEXT];
+    demo->context_menu = nodes->handles[SHOWCASE_CONTEXT];
     const char* const items[] = {"One", "Two", "Three"};
     const uint8_t rgb[] = {36, 107, 206, 255, 211, 105, 28, 125, 81, 36, 107, 206};
     remember(demo, ui_node_set_items(nodes->handles[SHOWCASE_ITEMS], items, 3));
     remember(demo, ui_node_set_image(nodes->handles[SHOWCASE_SAMPLE_IMAGE], rgb, 2, 2));
-    remember(demo, ui_node_set_image(nodes->handles[SHOWCASE_SAMPLE_ICON], rgb, 2, 2));
     remember(demo, ui_text_source_create(app, "Count: 0", &demo->source));
     remember(demo, ui_node_bind_text(demo->label, demo->source, UI_BIND_ONE_WAY));
     ui_text_source* shared_text = NULL;
@@ -133,16 +151,17 @@ ui_result showcase_connect(showcase_state* demo, ui_app* app, const showcase_nod
     command(demo, nodes->handles[SHOWCASE_ICON_BUTTON], link, demo);
     command(demo, nodes->handles[SHOWCASE_LINK], link, demo);
     command(demo, nodes->handles[SHOWCASE_SEARCH], search, demo);
-    command(demo, nodes->handles[SHOWCASE_SHOW_POPUP], toggle, demo->popup);
-    command(demo, nodes->handles[SHOWCASE_SHOW_DIALOG], toggle, demo->dialog);
-    command(demo, nodes->handles[SHOWCASE_CLOSE_DIALOG], toggle, demo->dialog);
-    command(demo, nodes->handles[SHOWCASE_CLOSE_CONTEXT], toggle, context);
+    command(demo, demo->pages, close_overlays, demo);
+    command(demo, nodes->handles[SHOWCASE_SHOW_POPUP], toggle_popup, demo);
+    command(demo, nodes->handles[SHOWCASE_SHOW_DIALOG], show_dialog, demo);
+    command(demo, nodes->handles[SHOWCASE_CLOSE_DIALOG], close_overlays, demo);
+    command(demo, nodes->handles[SHOWCASE_CLOSE_CONTEXT], close_overlays, demo);
     command(demo, nodes->handles[SHOWCASE_MENU], menu, demo);
     remember(demo, sunfleck_dock_demo_connect(nodes->handles[SHOWCASE_DOCK], &nodes->handles[SHOWCASE_DOCK_RESET], &demo->dock_demo));
     return demo->status;
 }
 
-ui_result showcase_test(showcase_state* demo)
+static ui_result showcase_test(showcase_state* demo, const showcase_nodes* nodes)
 {
     char label[32];
     uint32_t length = sizeof(label);
@@ -170,12 +189,17 @@ ui_result showcase_test(showcase_state* demo)
     for (uint32_t page = 1; page < 5 && demo->status == UI_OK; ++page) {
         remember(demo, ui_node_set_value(demo->pages, page));
         remember(demo, ui_app_poll(demo->app, 0));
+        if (page == 2 && !showcase_verify_inputs(demo->app, nodes->handles[SHOWCASE_SEARCH],
+                demo->notice, nodes->handles[SHOWCASE_SAMPLE_ICON])) {
+            return UI_ERROR_INVALID_STATE;
+        }
     }
     remember(demo, ui_app_activate_button(demo->app));
     remember(demo, ui_app_poll(demo->app, 0));
-    uint32_t visible = 0;
-    remember(demo, ui_node_get_value(demo->popup, &visible));
-    return demo->status == UI_OK && visible == 1 ? UI_OK : UI_ERROR_INVALID_STATE;
+    if (!showcase_verify_navigation(demo->app, demo->pages, demo->popup) || demo->status != UI_OK) {
+        return UI_ERROR_INVALID_STATE;
+    }
+    return sunfleck_dock_demo_test(&demo->dock_demo);
 }
 
 int showcase_run(ui_app* app, const showcase_nodes* nodes, int headless)
@@ -190,7 +214,7 @@ int showcase_run(ui_app* app, const showcase_nodes* nodes, int headless)
         uint32_t width = 0, height = 0;
         if (status == UI_OK) {
             status = ui_app_pixels(app, &width, &height) && width == 1000 && height == 760
-                ? showcase_test(&demo) : UI_ERROR_PLATFORM;
+                ? showcase_test(&demo, nodes) : UI_ERROR_PLATFORM;
         }
     } else if (status == UI_OK) {
         status = ui_app_run(app);

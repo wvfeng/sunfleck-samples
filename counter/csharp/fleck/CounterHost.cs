@@ -70,33 +70,7 @@ using (var app = new App(headless ? Renderer.Software : Renderer.Auto, headless,
         }
         if (headless)
         {
-            app.Poll();
-            app.ActivateButton();
-            bool sawProgress = false;
-            var deadline = DateTime.UtcNow.AddSeconds(5);
-            while (model.IncrementCount.IsRunning && DateTime.UtcNow < deadline)
-            {
-                app.Poll();
-                sawProgress |= app.FindFleckNode("increment").Text == "Incrementing...";
-                Thread.Sleep(1);
-            }
-            if (!sawProgress || model.IncrementCount.IsRunning || model.Count != initialCount + 1)
-            {
-                return 1;
-            }
-            if (string.IsNullOrEmpty(statePath))
-            {
-                model.Count = 10;
-                if (app.FindFleckNode("increment").IsEnabled)
-                {
-                    return 2;
-                }
-                model.Count = initialCount + 1;
-                if (!app.FindFleckNode("increment").IsEnabled)
-                {
-                    return 3;
-                }
-            }
+            return VerifyCounter(app, model, !string.IsNullOrEmpty(statePath)) ? 0 : 1;
         }
         else if (reloadPath is not null && initialSource is not null)
         {
@@ -121,8 +95,62 @@ using (var app = new App(headless ? Renderer.Software : Renderer.Auto, headless,
                 RefreshManagedBindings(context, metadataPath);
             }
         }
-        return !headless && !smoke || app.FindFleckNode("count").Text == $"Count: {initialCount + 1}" ? 0 : 1;
+        return !smoke || app.FindFleckNode("count").Text == $"Count: {initialCount + 1}" ? 0 : 1;
     }
+}
+
+static bool VerifyCounter(App app, CounterModel model, bool restoreState)
+{
+    var label = app.FindFleckNode("count");
+    var button = app.FindFleckNode("increment");
+    bool AtRest(int value) => model.Count == value && label.Text == $"Count: {value}" &&
+        !model.IncrementCount.IsRunning && button.Text == "Increment" && button.IsEnabled == (value < 10);
+
+    bool ClickOnce()
+    {
+        int expected = model.Count + 1;
+        app.ActivateButton();
+        if (!model.IncrementCount.IsRunning || button.IsEnabled || button.Text != "Incrementing...")
+        {
+            return false;
+        }
+        app.ActivateButton(); // A second click while busy must not queue another increment.
+        long deadline = Environment.TickCount64 + 5000;
+        while (!AtRest(expected) && Environment.TickCount64 < deadline)
+        {
+            if (app.Poll(16) == Result.Exited)
+            {
+                return false;
+            }
+        }
+        return AtRest(expected);
+    }
+
+    app.Poll();
+    if (!AtRest(model.Count))
+    {
+        return false;
+    }
+    // A restored counter may already be at the limit. Never write synthetic values to its state file.
+    if (!button.IsEnabled)
+    {
+        return true;
+    }
+    if (!ClickOnce())
+    {
+        return false;
+    }
+    if (restoreState)
+    {
+        return true;
+    }
+    model.Count = 9;
+    if (!AtRest(9) || !ClickOnce())
+    {
+        return false;
+    }
+    model.Count = 1;
+    return AtRest(1);
 }
 
 static void WatchFleck(App app, PropertyModel model, string path, string initialSource, string? metadataPath)

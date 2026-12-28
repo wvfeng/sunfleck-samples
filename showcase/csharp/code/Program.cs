@@ -28,6 +28,7 @@ internal sealed partial class ShowcaseController
         Bind("icon_button", nameof(ShowNoticeCommand));
         Bind("link", nameof(ShowNoticeCommand));
         Bind("search", nameof(SubmitSearchCommand));
+        Bind("pages", nameof(CloseOverlaysCommand));
         Bind("menu", nameof(SelectMenuCommand));
         foreach (var action in new[] { "reset", "float", "hide", "show", "save", "restore" })
         {
