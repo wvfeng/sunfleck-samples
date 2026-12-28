@@ -7,6 +7,7 @@
 /* Development sidecar generated with the page; never used to reconstruct UI. */
 static ui_result attach_counter_source_map(ui_app* app)
 {
+#ifdef SUNFLECK_COUNTER_SOURCE_MAP
     FILE* input = fopen(SUNFLECK_COUNTER_SOURCE_MAP, "rb");
     if (!input) { return UI_ERROR_PLATFORM; }
     if (fseek(input, 0, SEEK_END) != 0) { fclose(input); return UI_ERROR_PLATFORM; }
@@ -19,5 +20,9 @@ static ui_result attach_counter_source_map(ui_app* app)
     const ui_result result = read == (size_t)length ? ui_app_attach_fleck_source_map(app, text, read, NULL) : UI_ERROR_PLATFORM;
     free(text);
     return result;
+#else
+    (void)app;
+    return UI_OK;
+#endif
 }
 #endif

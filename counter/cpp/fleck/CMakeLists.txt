@@ -23,7 +23,9 @@ add_custom_command(OUTPUT "${generated}" "${bindings}" "${generated}.fleckmap"
   VERBATIM)
 target_sources(counter_cpp_fleck PRIVATE "${generated}" "${bindings}")
 target_include_directories(counter_cpp_fleck PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_compile_definitions(counter_cpp_fleck PRIVATE SUNFLECK_COUNTER_SOURCE_MAP="${generated}.fleckmap")
+if(NOT SUNFLECK_SAMPLES_PORTABLE)
+  target_compile_definitions(counter_cpp_fleck PRIVATE SUNFLECK_COUNTER_SOURCE_MAP="${generated}.fleckmap")
+endif()
 
 if(BUILD_TESTING)
   add_test(NAME counter_cpp_fleck COMMAND counter_cpp_fleck --test)

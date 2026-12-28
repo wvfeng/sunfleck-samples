@@ -2,6 +2,15 @@
 
 [计数器](counter)与[组件展厅](showcase)各有 C、C++、C# 的纯代码版和 Fleck 版。使用 1.3.2 桌面 SDK，C# 项目需要 .NET 10。带 Toolkit 的项目在首次构建时还原 CommunityToolkit.Mvvm 8.4.2。参见[强类型绑定入门](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.2/guides/mvvm.md)。
 
+## 运行发布包
+
+从 [GitHub Releases](https://github.com/wvfeng/sunfleck-samples/releases) 下载对应平台的压缩包并完整解压。Windows x64 使用 ZIP，Linux x64 和 macOS ARM64 使用 tar.gz。桌面程序已随包提供 Sunfleck 运行库。
+
+- `native/` 包含 9 个 C/C++ 程序，可直接运行。Windows 需要 Microsoft Visual C++ x64 运行库。Linux 以 Ubuntu 24.04 为构建环境，需要 X11 和相应的字体、无障碍运行库。
+- `csharp/` 下的 6 个程序各自保留资源和依赖。安装对应平台的 .NET 10 运行时后，可在解压目录运行 `dotnet csharp/ShowcaseFleck/ShowcaseFleck.dll`。追加 `--test` 可执行无窗口测试。
+
+## 从源码构建
+
 | 想了解的用法 | 从这里开始 |
 | --- | --- |
 | 属性通知、异步命令与自动禁用 | [C 模型](counter/c/fleck/main.c) 使用 `ui_command_set_started` 和 `ui_command_set_can_execute`，[C++ 模型](counter/cpp/fleck/main_model.hpp) 用 `dependsOn(count)`，[C# 模型](counter/csharp/fleck/Program.cs) 用 `NotifyCanExecuteChangedFor`。 |
@@ -67,6 +76,16 @@ cmake --build out/inventory
 ctest --test-dir out/inventory --output-on-failure
 dotnet build mvvm-csharp/Inventory.csproj -c Release "-p:SunfleckSdkRoot=$sdk"
 dotnet mvvm-csharp/bin/Release/net10.0/Inventory.dll --test
+```
+
+## 发布桌面示例
+
+先发布同版本的 Core SDK，再推送 Samples 的 `v主版本.次版本.补丁版本` 标签。仅推送分支不会自动发布。**Publish desktop samples** 在三个平台分别编译、运行 CTest、解压并验证 15 个程序，全部通过后才将三个压缩包发布到同一 GitHub Release。需要补发时，可从 Actions 手动运行该工作流，在 `release_tag` 填入包含打包脚本的已有标签。
+
+本地打包需要 Python 3.12、CMake、Ninja、C/C++ 编译器、.NET 10 SDK 和当前平台的 Core SDK。以下命令从源码仓库根目录运行，输出到 `out/release`。打包时开启 `SUNFLECK_SAMPLES_PORTABLE`，使原生 Fleck 计数器可以脱离开发机上的源映射文件运行。
+
+```powershell
+python tools/package-desktop.py --sdk ../sdk/local/windows-x64
 ```
 
 ## Windows 零配置调试

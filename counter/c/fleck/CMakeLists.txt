@@ -18,7 +18,9 @@ add_custom_command(OUTPUT "${generated}" "${generated}.fleckmap"
   DEPENDS Sunfleck::fleckc "${page}"
   VERBATIM)
 target_sources(counter_c_fleck PRIVATE "${generated}")
-target_compile_definitions(counter_c_fleck PRIVATE SUNFLECK_COUNTER_SOURCE_MAP="${generated}.fleckmap")
+if(NOT SUNFLECK_SAMPLES_PORTABLE)
+  target_compile_definitions(counter_c_fleck PRIVATE SUNFLECK_COUNTER_SOURCE_MAP="${generated}.fleckmap")
+endif()
 
 if(BUILD_TESTING)
   add_test(NAME counter_c_fleck COMMAND counter_c_fleck --test)

@@ -1,31 +1,130 @@
-name: Publish source release
+name: Publish desktop samples
+
 on:
   push:
-    tags: ['v*']
-    branches: [main]
-    paths: ['.github/workflows/release-source.yml']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing Samples tag to build and publish (vX.Y.Z)
+        type: string
+        required: true
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: samples-release-${{ inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}
+  CORE_REPOSITORY: ${{ vars.SUNFLECK_CORE_REPOSITORY || 'wvfeng/sunfleck-core' }}
 
 jobs:
-  publish:
+  package:
     if: ${{ !github.event.deleted }}
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            platform: windows-x64
+            extension: zip
+          - runner: ubuntu-24.04
+            platform: linux-x64
+            extension: tar.gz
+          - runner: macos-15
+            platform: macos-arm64
+            extension: tar.gz
+    runs-on: ${{ matrix.runner }}
     steps:
-      - name: Publish the tagged sources
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/sunfleck-dotnet
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxext-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libatk-bridge2.0-dev
+      - name: Download the matching Core SDK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SUNFLECK_CORE_READ_TOKEN || github.token }}
+          ASSET: Sunfleck-SDK-${{ matrix.platform }}.${{ matrix.extension }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          mkdir -p out/sdk
+          # The Core release can still be uploading when repositories are tagged together.
+          for attempt in {1..10}; do
+            if gh release download --repo "$CORE_REPOSITORY" --pattern "$ASSET" --dir out --clobber -- "$RELEASE_TAG"; then
+              break
+            fi
+            if [[ "$attempt" == 10 ]]; then exit 1; fi
+            sleep 60
+          done
+          if [[ "$ASSET" == *.zip ]]; then
+            unzip -q "out/$ASSET" -d out/sdk
+          else
+            tar -xzf "out/$ASSET" -C out/sdk
+          fi
+      - name: Build and test the distributed programs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($IsWindows) {
+            $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+            $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+            Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64 -no_logo'
+          }
+          python tools/package-desktop.py --sdk out/sdk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: samples-${{ matrix.platform }}
+          path: out/release/Sunfleck-Samples-${{ matrix.platform }}.${{ matrix.extension }}
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: samples-*
+          merge-multiple: true
+          path: out
+      - name: Publish the three desktop packages
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
-            # A workflow-only fix can complete the preceding tagged release without retagging.
-            tag=$(gh api "repos/$GH_REPO/tags" --jq ".[] | select(.commit.sha == \"$BEFORE\") | .name")
-          fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 0
-          if ! gh release view "$tag" > /dev/null; then
-            gh release create "$tag" --verify-tag --generate-notes --title "$tag"
+          assets=(
+            out/Sunfleck-Samples-windows-x64.zip
+            out/Sunfleck-Samples-linux-x64.tar.gz
+            out/Sunfleck-Samples-macos-arm64.tar.gz
+          )
+          for asset in "${assets[@]}"; do test -s "$asset"; done
+          if gh release view "$RELEASE_TAG" --json assets > release.json; then
+            for asset in "${assets[@]}"; do
+              if ! jq -e --arg name "${asset##*/}" 'any(.assets[]; .name == $name and .state == "uploaded")' release.json > /dev/null; then
+                gh release upload "$RELEASE_TAG" "$asset" --clobber
+              fi
+            done
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --generate-notes --title "$RELEASE_TAG" "${assets[@]}"
           fi
