@@ -101,6 +101,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          persist-credentials: false
+          sparse-checkout: /.github/release-notes/
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with:
           pattern: samples-*
@@ -119,12 +125,24 @@ jobs:
             out/Sunfleck-Samples-macos-arm64.tar.gz
           )
           for asset in "${assets[@]}"; do test -s "$asset"; done
-          if gh release view "$RELEASE_TAG" --json assets > release.json; then
+
+          if gh release view --json assets -- "$RELEASE_TAG" > release.json; then
             for asset in "${assets[@]}"; do
               if ! jq -e --arg name "${asset##*/}" 'any(.assets[]; .name == $name and .state == "uploaded")' release.json > /dev/null; then
-                gh release upload "$RELEASE_TAG" "$asset" --clobber
+                gh release upload --clobber -- "$RELEASE_TAG" "$asset"
               fi
             done
-          else
-            gh release create "$RELEASE_TAG" --verify-tag --generate-notes --title "$RELEASE_TAG" "${assets[@]}"
+            exit 0
           fi
+
+          notes=".github/release-notes/$RELEASE_TAG.md"
+          if [[ ! -f "$notes" || -L "$notes" ]] || ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error::Missing or empty release notes in $RELEASE_TAG. Commit $notes before tagging."
+            exit 1
+          fi
+          {
+            cat "$notes"
+            printf '\n\n'
+            gh api --method POST "repos/$GH_REPO/releases/generate-notes" -f "tag_name=$RELEASE_TAG" --jq .body
+          } > release-body.md
+          gh release create --verify-tag --notes-file release-body.md --title "$RELEASE_TAG" -- "$RELEASE_TAG" "${assets[@]}"
