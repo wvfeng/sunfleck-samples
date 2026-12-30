@@ -74,7 +74,7 @@ jobs:
             sleep 60
           done
           if [[ "$ASSET" == *.zip ]]; then
-            unzip -q "out/$ASSET" -d out/sdk
+            python -m zipfile -e "out/$ASSET" out/sdk
           else
             tar -xzf "out/$ASSET" -C out/sdk
           fi
