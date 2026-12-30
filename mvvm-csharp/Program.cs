@@ -9,6 +9,7 @@ namespace Inventory;
 public sealed partial class Row(string name) : ObservableObject
 {
     public string Name { get; } = name;
+    [ObservableProperty] private decimal price = 10m;
     [ObservableProperty] private string status = "Stopped";
 
     [RelayCommand]
@@ -18,6 +19,7 @@ public sealed partial class Row(string name) : ObservableObject
 public sealed partial class Desktop : ObservableObject
 {
     [ObservableProperty] private string title = "Service";
+    [ObservableProperty] private string currentName = "Database";
     public ObservableCollection<Row> Rows { get; } = [new("Database")];
     public ObservableCollection<Row> Chosen { get; } = [];
 }
@@ -34,7 +36,14 @@ internal static class Program
             app.RegisterFleckBindings();
             using (var page = app.LoadFleck(xml, model))
             {
-                model.Rows.Add(new("API"));
+                model.Rows.Add(new("API") { Price = 2m });
+                for (int i = 1; i <= 60; ++i)
+                {
+                    model.Rows.Add(new($"Worker {i}") { Price = 10m + i });
+                }
+                var grid = app.FindFleckNode("grid");
+                app.FindFleckNode("sort").SetAction(_ => grid.SortColumn(3));
+                app.FindFleckNode("locate").SetAction(_ => Locate(app, grid));
                 model.Chosen.Add(model.Rows[0]);
                 app.OpenWindow();
                 if (test)
@@ -45,6 +54,16 @@ internal static class Program
                 return 0;
             }
         }
+    }
+
+    private static void Locate(App app, Node grid)
+    {
+        var selected = grid.SelectedItems();
+        if (selected.Length > 0)
+        {
+            grid.RevealItem(selected[0], 3);
+        }
+        app.FindFleckNode("status").Text = selected.Length == 0 ? "Select a service first." : "Located selected service.";
     }
 
     private static int Verify(App app, Desktop model)
@@ -75,8 +94,16 @@ internal static class Program
         var database = model.Rows[0];
         var api = model.Rows[1];
         var selectedId = grid.SelectedItems().Single();
+        app.FindFleckNode("current").Focus();
+        host.KeyDown(InputKey.Down);
+        app.Poll();
+        if (model.CurrentName != "API" || grid.SelectedItems().Single() != selectedId)
+        {
+            return 10;
+        }
         ClickCell(1, 2);
         if (api.Status != "Running" || Cell(1, 1).Text != api.Status ||
+            app.FindFleckNode("currentStatus").Text != api.Status ||
             database.Status != "Stopped" || model.Chosen.Single() != database)
         {
             return 4;
@@ -98,6 +125,33 @@ internal static class Program
         grid.SetSelectedItems();
         model.Title = "Service";
         app.Poll();
-        return model.Chosen.Count == 0 && title.Text == model.Title ? 0 : 2;
+        if (model.Chosen.Count != 0 || title.Text != model.Title)
+        {
+            return 2;
+        }
+        var price = Cell(0, 3);
+        price.Focus();
+        app.Poll();
+        var draft = host.ReadText();
+        if (draft is null || host.UpdateText(draft.Session, draft.Revision, "3", 1, 1) != Result.Ok)
+        {
+            return 8;
+        }
+        price.FinishCellEdit(true);
+        if (api.Price != 3m)
+        {
+            return 9;
+        }
+        model.Chosen.Add(model.Rows[^1]);
+        app.Poll();
+        grid.SortColumn(3);
+        app.Poll();
+        if (Cell(0, 0).Text != "API" || Cell(1, 0).Text != "Database")
+        {
+            return 6;
+        }
+        Locate(app, grid);
+        app.Poll();
+        return grid.RevealStatus == RevealStatus.Completed && grid.GetRealizedItem(grid.SelectedItems().Single(), 3) != null ? 0 : 7;
     }
 }

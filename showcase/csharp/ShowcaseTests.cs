@@ -69,6 +69,17 @@ internal sealed partial class ShowcaseController
         }
         var editor = find("search");
         surface.Focus(true);
+        // The editor is below the first viewport of the Inputs page.
+        surface.Scroll(200, 80, 900);
+        app.Poll();
+        var selection = find("editor");
+        selection.Focus();
+        if (!surface.KeyDown(FunctionKey.F8) || selection.TextSelection.End != selection.Text.Length)
+        {
+            throw new InvalidOperationException("F8 must select the complete editor text.");
+        }
+        surface.Scroll(200, 80, -900);
+        app.Poll();
         editor.Focus();
         foreach (var query in new[] { "Sunfleck", "" })
         {

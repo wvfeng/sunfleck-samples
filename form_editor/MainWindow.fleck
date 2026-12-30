@@ -1,0 +1,30 @@
+<Window xmlns="urn:sunfleck:v1" Title="Form Editor" Width="820" Height="640">
+  <ScrollView>
+    <StackPanel Margin="16" Spacing="8">
+      <TextBlock Text="Service quote" Height="36" FontSize="24" FontWeight="SemiBold"/>
+      <TextBlock Height="28" Text="Press Enter to confirm a choice or date. Save checks the entire quote."/>
+      <Grid ColumnDefinitions="*,24,*">
+        <StackPanel Spacing="8">
+          <Label Height="24" Text="Service"/>
+          <StackPanel Id="service"/>
+          <Label Height="24" Text="Start date"/>
+          <StackPanel Id="start"/>
+          <Label Height="24" Text="Daily rate (USD)"/>
+          <NumericBox Id="rate" Minimum="0.01" Maximum="10000" Step="0.25" DisplayDigits="2" Value="12.50"/>
+          <Label Height="24" Text="Units (1 to 100)"/>
+          <SpinBox Id="units" Minimum="1" Maximum="100" Value="2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="8">
+          <Label Height="24" Text="End date (inclusive)"/>
+          <StackPanel Id="end"/>
+        </StackPanel>
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Id="save" Content="Save quote" Width="144"/>
+        <Button Id="cancel" Content="Revert" Width="104"/>
+      </StackPanel>
+      <TextBlock Id="status" Height="28" Text="No changes saved." TextWrapping="Wrap"/>
+      <TextBlock Id="summary" Height="36" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    </StackPanel>
+  </ScrollView>
+</Window>

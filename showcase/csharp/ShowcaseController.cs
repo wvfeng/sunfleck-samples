@@ -103,6 +103,15 @@ internal sealed partial class ShowcaseController(App app, Func<string, Node> fin
 
     private void InitializeResources()
     {
+        find("editor").SetKeyHandler(EventPhase.Direct, (editor, _, key) =>
+        {
+            if (!key.Is(FunctionKey.F8))
+            {
+                return false;
+            }
+            editor.SelectAll();
+            return true;
+        });
         find("dock_restore").IsEnabled = false;
         find("theme").Value = (uint)BuiltinTheme.SunfleckLite;
         find("items").SetItems("One", "Two", "Three");

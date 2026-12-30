@@ -90,6 +90,10 @@ static int run(int argc, char** argv)
         page->load(load_showcase_with_model);
         app.setFleckSourceUri(SUNFLECK_SHOWCASE_SOURCE);
         model.initializeResources();
+        app.findFleckNode("editor").setKeyHandler(UI_EVENT_DIRECT,
+            [](ui_node* node, ui_node*, ui_event_phase, unsigned key, unsigned, uint32_t, void*) -> int {
+                return key == UI_KEY_F8 && ui_node_select_all(node) == UI_OK;
+            });
         app.openWindow();
         if (headless) {
             return verify(app, *page, model) ? 0 : 1;

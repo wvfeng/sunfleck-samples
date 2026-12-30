@@ -1,0 +1,20 @@
+<Window xmlns="urn:sunfleck:v1" Title="Desktop Interaction" Width="660" Height="600">
+  <ScrollView Id="root">
+    <StackPanel Margin="16" Spacing="8">
+      <TextBlock Height="36" Text="Desktop events" FontSize="24" FontWeight="SemiBold"/>
+      <TextBlock Height="26" Id="window" Text="Window metrics are available on Windows."/>
+      <Label Height="28" Text="Press F8 anywhere to focus this field and select its text."/>
+      <TextBox Id="draft" Text="Replace this draft"/>
+      <TextBlock Height="26" Id="focus" Text="Waiting for focus"/>
+      <Button Id="pad" HorizontalAlignment="Stretch" Content="Hold here and drag outside the button" Height="64"/>
+      <TextBlock Height="26" Id="pointer" Text="No pointer capture"/>
+      <Button Id="drop" HorizontalAlignment="Stretch" Content="Drop text or files here" Height="56"/>
+      <TextBlock Height="26" Id="feedback" Text="Only the first path or the dropped text will be displayed."/>
+      <TextBlock Height="26" Id="status" Text="Close the window to request confirmation."/>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Id="stay" Content="Keep editing" IsEnabled="false"/>
+        <Button Id="leave" Content="Discard and close" IsEnabled="false"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollView>
+</Window>

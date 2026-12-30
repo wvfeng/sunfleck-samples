@@ -44,6 +44,13 @@ static void theme(ui_node* node, void* context)
     remember(demo, ui_app_set_builtin_theme(demo->app, (ui_builtin_theme)preset, dark, compact));
 }
 
+static int select_editor(ui_node* node, ui_node* source, ui_event_phase phase,
+                         unsigned key, unsigned modifiers, uint32_t repeat, void* context)
+{
+    (void)source; (void)phase; (void)modifiers; (void)repeat; (void)context;
+    return key == UI_KEY_F8 && ui_node_select_all(node) == UI_OK;
+}
+
 static void slider(ui_node* node, void* context)
 {
     showcase_state* demo = context;
@@ -147,6 +154,7 @@ ui_result showcase_connect(showcase_state* demo, ui_app* app, const showcase_nod
     command(demo, nodes->handles[SHOWCASE_THEME], theme, demo);
     command(demo, nodes->handles[SHOWCASE_DARK], theme, demo);
     command(demo, nodes->handles[SHOWCASE_COMPACT], theme, demo);
+    remember(demo, ui_node_set_key_handler(nodes->handles[SHOWCASE_EDITOR], UI_EVENT_DIRECT, select_editor, NULL));
     command(demo, nodes->handles[SHOWCASE_SLIDER], slider, demo);
     command(demo, nodes->handles[SHOWCASE_ICON_BUTTON], link, demo);
     command(demo, nodes->handles[SHOWCASE_LINK], link, demo);

@@ -1,8 +1,22 @@
 <Window xmlns="urn:sunfleck:v1" xmlns:vm="cpp-namespace:Inventory" Model="vm:Desktop"
-        Title="Inventory" Width="580" Height="360">
-  <Grid RowDefinitions="Auto,*">
+        Title="Inventory" Width="760" Height="440">
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
     <TextBox Id="title" PlaceholderText="First column heading" Text="{Binding Title, Mode=TwoWay}"/>
-    <DataGrid Id="grid" Grid.Row="1" ItemsSource="{Binding Rows}" ItemModel="vm:Row"
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+      <Button Id="sort" Content="Sort by unit price"/>
+      <Button Id="locate" Content="Find first selection"/>
+      <TextBlock Id="status" Text="Edit a unit price and press Enter." VerticalAlignment="Center"/>
+    </StackPanel>
+    <Grid Grid.Row="2" ColumnDefinitions="220,*,120">
+      <ComboBox Id="current" ItemsSource="{Binding Rows}" ItemModel="vm:Row"
+                SelectedValuePath="Name" SelectedValue="{Binding CurrentName, Mode=TwoWay}"
+                IsSynchronizedWithCurrentItem="True">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Grid.Column="1" Id="currentName" Text="{Binding CurrentName}" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="2" Id="currentStatus" Text="{Binding Rows/Status}" VerticalAlignment="Center"/>
+    </Grid>
+    <DataGrid Id="grid" Grid.Row="3" ItemsSource="{Binding Rows}" ItemModel="vm:Row"
               SelectedItems="{Binding Chosen}" SelectionMode="Multiple">
       <DataGrid.Columns>
         <DataGridTextColumn Header="{Binding Title}" Width="*" Binding="{Binding Name, Mode=OneWay}"/>
@@ -14,6 +28,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Unit price" Width="130" Binding="{Binding Price, Mode=TwoWay}"/>
       </DataGrid.Columns>
     </DataGrid>
   </Grid>

@@ -49,7 +49,10 @@ internal static partial class Program
         var id = grid.SelectedItems().Single();
         Check(!run.IsEnabled && list.SelectedItems().Length == 0, "Null parameter");
         // Exercise the visible names in the default window, including both second rows.
+        var candidate = app.FindFleckNode("candidate");
+        Check(candidate.Text == database.Name, "Fallback to editor");
         Click(list.GetChild(TreeKind.Visual, 1));
+        Check(candidate.Text == api.Name, "Selected name takes priority");
         Check(model.Selected == api && run.IsEnabled && model.Editor == database, "Select service by name");
         Click(run);
         Check(model.Editor == api, "Edit selected service");
@@ -135,6 +138,26 @@ internal static partial class Program
         model.Rows.Remove(database);
         app.Poll();
         Check(model.Selected is null && model.Chosen.Count == 0, "Removed selected item");
+        var min = app.FindFleckNode("min");
+        var max = app.FindFleckNode("max");
+        void EditLimit(Node field, string text)
+        {
+            field.Focus();
+            app.Poll();
+            var edit = host.ReadText() ?? throw new InvalidOperationException("Missing numeric field");
+            Check(host.UpdateText(edit.Session, edit.Revision, text, (uint)text.Length, (uint)text.Length) == Result.Ok, "Limit draft");
+        }
+        EditLimit(min, "20");
+        Click(app.FindFleckNode("save"));
+        Check(model.Minimum == 1 && min.Text == "20", "Invalid pair remains a draft");
+        app.RequestClose();
+        Check(app.FindFleckNode("message").Text.StartsWith("Close cancelled"), "Protect unsaved limits");
+        EditLimit(max, "30");
+        Click(app.FindFleckNode("save"));
+        Check(model.Minimum == 20 && model.Maximum == 30, "Commit both limits");
+        EditLimit(max, "40");
+        Click(app.FindFleckNode("revert"));
+        Check(max.Text == "30" && model.Maximum == 30, "Revert explicit edit");
         var stats = app.GetBindingStatistics();
         Check(stats.CompiledModels >= 3 && stats.ReflectedModels == 0 && stats.Writes > 0 && stats.Reads > 0,
             "All page models must use compiled bindings");

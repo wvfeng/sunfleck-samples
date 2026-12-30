@@ -228,11 +228,23 @@ internal sealed class ShowcaseLayout(App app)
         Add(rangeExample, NodeKind.Slider, id: "slider").Height = 48;
         Add(rangeExample, NodeKind.Label, "ProgressBar - Follows the slider");
         Add(rangeExample, NodeKind.ProgressBar, id: "progress").Height = 48;
+        Add(rangeExample, NodeKind.Label, "Fractional Slider - From -10 to 10 in steps of 0.125");
+        var fine = new Sunfleck.Elements.Slider(Add(rangeExample, NodeKind.Slider));
+        fine.Minimum = -10;
+        fine.Maximum = 10;
+        fine.SmallChange = 0.125;
+        fine.Value = -1.25;
+        Add(rangeExample, NodeKind.Label, "NumericBox - Edit precise values, display two places");
+        var amount = new NumericBox(app, new NumericBoxOptions(Step: 0.125m, DisplayDigits: 2,
+            Culture: System.Globalization.CultureInfo.InvariantCulture));
+        rangeExample.Append(amount.Editor);
+        amount.Edit("1.235");
+        amount.TryCommit();
         Add(rangeExample, NodeKind.Label, "Separator");
         Add(rangeExample, NodeKind.Separator);
         var editorExample = Section(scrollView);
         Add(editorExample, NodeKind.Label, "Label / TextBox - Click the label to focus");
-        var label = Add(editorExample, NodeKind.Label, "Click this label to focus the editor");
+        var label = Add(editorExample, NodeKind.Label, "Click this label to focus the editor, then press F8 to select all");
         var editor = Add(editorExample, NodeKind.TextBox, "Edit this text / 编辑", id: "editor");
         new Sunfleck.Elements.TextBox(editor).IsClearButtonEnabled = true;
         var bindingExample = Section(scrollView);

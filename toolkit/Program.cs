@@ -29,6 +29,8 @@ public sealed partial class Service : ObservableValidator
 
 public sealed partial class Desktop : ObservableObject
 {
+    [ObservableProperty] private int minimum = 1;
+    [ObservableProperty] private int maximum = 10;
     [ObservableProperty] private Service? selected;
     [ObservableProperty] private ICommand? action;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(EditCommand))]
@@ -58,6 +60,44 @@ public sealed partial class Desktop : ObservableObject
 
 internal static partial class Program
 {
+    private static void ConfigureLimits(App app, Desktop model)
+    {
+        var group = app.FindFleckNode("limits").BindingGroup!;
+        var message = app.FindFleckNode("message");
+        group.ValidationRules.Add(edit =>
+        {
+            int min = (int)edit.GetValue(model, nameof(Desktop.Minimum))!;
+            int max = (int)edit.GetValue(model, nameof(Desktop.Maximum))!;
+            return min < 1 || max > 100 || min > max ? "Use 1 <= minimum <= maximum <= 100." : null;
+        });
+        group.BeginEdit();
+        app.FindFleckNode("save").SetAction(_ =>
+        {
+            if (!group.CommitEdit())
+            {
+                message.Text = "Enter whole numbers with 1 <= minimum <= maximum <= 100.";
+                return;
+            }
+            message.Text = $"Saved limits: {model.Minimum} to {model.Maximum}.";
+            group.BeginEdit();
+        });
+        app.FindFleckNode("revert").SetAction(_ =>
+        {
+            group.CancelEdit();
+            message.Text = "Restored saved limits.";
+            group.BeginEdit();
+        });
+        app.CurrentWindow.SetClosingHandler((_, _) =>
+        {
+            if (group.IsDirty)
+            {
+                message.Text = "Close cancelled. Save or revert the limits first.";
+                return WindowCloseDecision.Cancel;
+            }
+            return WindowCloseDecision.Allow;
+        });
+    }
+
     private static void Main(string[] args)
     {
         bool test = args.Contains("--test");
@@ -80,6 +120,7 @@ internal static partial class Program
                 {
                     model.Rows.Add(new Service { Name = "API" });
                     model.Chosen.Add(model.Editor);
+                    ConfigureLimits(app, model);
                     app.OpenWindow();
                     if (probe is not null)
                     {

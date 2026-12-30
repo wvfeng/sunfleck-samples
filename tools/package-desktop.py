@@ -23,6 +23,8 @@ PROJECTS = [
     "showcase/csharp/fleck/ShowcaseFleck.csproj",
     "mvvm-csharp/Inventory.csproj",
     "toolkit/Services.csproj",
+    "form_editor/FormEditor.csproj",
+    "desktop_interaction/DesktopInteraction.csproj",
 ]
 
 
@@ -61,8 +63,12 @@ def build(sdk, build_dir, stage):
 
 def verify(folder):
     programs = sorted((folder / "native").glob("*.exe" if os.name == "nt" else "*"))
-    if len(programs) != 9:
-        raise RuntimeError(f"Expected nine native samples, found {programs}")
+    expected = {f"{app}_{language}_{style}" for app in ("counter", "showcase")
+                for language in ("c", "cpp") for style in ("code", "fleck")}
+    expected.update(("mvvm_cpp", "form_editor", "desktop_interaction"))
+    actual = {program.stem for program in programs}
+    if actual != expected:
+        raise RuntimeError(f"Missing native samples: {expected - actual}, unexpected: {actual - expected}")
     for program in programs:
         run(program, "--test", cwd=folder)
     for project in PROJECTS:

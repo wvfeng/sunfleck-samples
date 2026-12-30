@@ -1,6 +1,6 @@
 <Window xmlns="urn:sunfleck:v1" xmlns:vm="clr-namespace:Services" Model="vm:Desktop"
-        Title="Services" Width="540" Height="460">
-  <Grid RowDefinitions="Auto,Auto,Auto,*,*">
+        Title="Services" Width="640" Height="650">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,*,Auto">
     <TextBox Id="name" PlaceholderText="Service name" Text="{Binding Editor.Name, Mode=TwoWay}"/>
     <TextBlock Grid.Row="1" Id="preview" Text="{Binding Editor.Name}"/>
     <Grid Grid.Row="2" ColumnDefinitions="*,*">
@@ -18,5 +18,24 @@
         <DataGridTextColumn Header="Select one or more services" Width="*" Binding="{Binding Name, Mode=OneWay}"/>
       </DataGrid.Columns>
     </DataGrid>
+    <StackPanel Id="limits" Grid.Row="5" Spacing="6">
+      <StackPanel.BindingGroup><BindingGroup Name="Limits"/></StackPanel.BindingGroup>
+      <TextBlock Text="Capacity limits for all services (1 to 100). Selected service or current editor:"/>
+      <TextBlock Id="candidate">
+        <TextBlock.Text>
+          <PriorityBinding>
+            <Binding Path="Selected.Name"/>
+            <Binding Path="Editor.Name"/>
+          </PriorityBinding>
+        </TextBlock.Text>
+      </TextBlock>
+      <Grid ColumnDefinitions="*,*,96,96">
+        <TextBox Id="min" PlaceholderText="Minimum" Text="{Binding Minimum, Mode=TwoWay}"/>
+        <TextBox Id="max" Grid.Column="1" PlaceholderText="Maximum" Text="{Binding Maximum, Mode=TwoWay, UpdateSourceTrigger=Explicit}"/>
+        <Button Id="save" Grid.Column="2" Content="Save"/>
+        <Button Id="revert" Grid.Column="3" Content="Revert"/>
+      </Grid>
+      <TextBlock Id="message" Text="Save or revert pending changes before closing."/>
+    </StackPanel>
   </Grid>
 </Window>
