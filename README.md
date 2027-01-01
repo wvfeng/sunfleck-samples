@@ -1,10 +1,10 @@
 # Sunfleck Samples
 
-[计数器](counter)与[组件展厅](showcase)各有 C、C++、C# 的纯代码版和 Fleck 版。完整构建需要 [Core SDK 1.3.4](https://github.com/wvfeng/sunfleck-core/releases/tag/v1.3.4) 的桌面版。C# 项目需要 .NET 10。带 Toolkit 的项目在首次构建时还原 CommunityToolkit.Mvvm 8.4.2。参见[强类型绑定入门](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.4/guides/mvvm.md)。
+[计数器](counter)与[组件展厅](showcase)各有 C、C++、C# 的纯代码版和 Fleck 版。完整构建需要 [Core SDK 1.3.5](https://github.com/wvfeng/sunfleck-core/releases/tag/v1.3.5) 的桌面版。C# 项目需要 .NET 10。带 Toolkit 的项目在首次构建时还原 CommunityToolkit.Mvvm 8.4.2。参见[强类型绑定入门](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.5/guides/mvvm.md)。
 
-## 运行 1.3.4 示例包
+## 运行 1.3.5 示例包
 
-从 [GitHub Releases](https://github.com/wvfeng/sunfleck-samples/releases/tag/v1.3.4) 下载对应平台的压缩包并完整解压。Windows x64 使用 ZIP，Linux x64 和 macOS ARM64 使用 tar.gz。桌面程序已随包提供 Sunfleck 运行库。
+从 [GitHub Releases](https://github.com/wvfeng/sunfleck-samples/releases/tag/v1.3.5) 下载对应平台的压缩包并完整解压。Windows x64 使用 ZIP，Linux x64 和 macOS ARM64 使用 tar.gz。桌面程序已随包提供 Sunfleck 运行库。
 
 - `native/` 包含 11 个 C/C++ 程序，可直接运行。Windows 需要 Microsoft Visual C++ x64 运行库。Linux 以 Ubuntu 24.04 为构建环境，需要 X11 和相应的字体、无障碍运行库。
 - `csharp/` 下的 8 个程序各自保留资源和依赖。安装对应平台的 .NET 10 运行时后，可在解压目录运行 `dotnet csharp/ShowcaseFleck/ShowcaseFleck.dll`。追加 `--test` 可执行无窗口测试。
@@ -68,7 +68,7 @@ dotnet run --project toolkit -- --test
 dotnet run --project toolkit
 ```
 
-单击上方表格中的服务名，再单击 **Edit selected**，即可在顶部文本框修改名称。预览和两个表格同步更新。单击下方表格的行可独立切换多选状态。**Refresh** 模拟一次可取消的异步加载，完成后刷新上方视图。无窗口测试还覆盖嵌套验证、排序筛选、命令状态、并发、异常、取消和关闭。参见[绑定指南](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.4/guides/bindings.md)。
+单击上方表格中的服务名，再单击 **Edit selected**，即可在顶部文本框修改名称。预览和两个表格同步更新。单击下方表格的行可独立切换多选状态。**Refresh** 模拟一次可取消的异步加载，完成后刷新上方视图。无窗口测试还覆盖嵌套验证、排序筛选、命令状态、并发、异常、取消和关闭。参见[绑定指南](https://github.com/wvfeng/sunfleck-docs/blob/v1.3.5/guides/bindings.md)。
 
 底部的 PriorityBinding 优先显示选中服务的名称，清空选择后显示编辑对象名称。容量上下限使用独立的 BindingGroup。把最小值改为 20，最大值保留 10，按 Save 检查失败时的草稿。再把最大值改为 30 并保存，两个字段同时更新。Revert 丢弃待提交内容。窗口关闭时如果仍有草稿，会提示先保存或撤销。
 
